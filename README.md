@@ -10,6 +10,8 @@ presensi-gtk/
 ├── manifest.webmanifest        # PWA: nama, warna, ikon aplikasi
 ├── sw.js                       # service worker (hanya menyimpan kerangka aplikasi)
 ├── icons/                      # ikon aplikasi presensi (192, 512, maskable, iOS)
+├── assets/                     # gambar kop surat untuk cetak rekap
+├── vercel.json                 # header cache dan keamanan untuk Vercel
 ├── _headers                    # header keamanan dasar + PWA untuk Cloudflare
 ├── .gitignore
 ├── README.md
@@ -17,7 +19,17 @@ presensi-gtk/
     └── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional
 ```
 
-## Pembaruan versi ini: libur nasional otomatis
+## Pembaruan versi ini: lebih ringan saat dibuka
+
+- Pustaka berat tidak lagi dimuat saat aplikasi dibuka. **Chart.js** dimuat saat Beranda tampil, **xlsx** (Excel) saat halaman Data Pegawai atau Rekap dibuka, dan **Leaflet** (peta) saat Presensi atau Pengaturan dibuka. Halaman login tidak lagi menunggu keempat pustaka diunduh; hanya supabase-js yang dimuat di latar belakang.
+- CSS Leaflet tidak lagi menahan tampilan awal. Ditambah `preconnect` ke CDN agar sambungan lebih cepat.
+- Gambar kop surat (dua PNG yang sebelumnya tertanam di HTML, sekitar 50 KB) dipindah ke folder `assets/`. Ukuran `index.html` turun dari 205 KB menjadi 160 KB.
+- Model pengenalan wajah sudah diunduh di latar belakang setelah pegawai login (tidak diubah). Unduhan pertama di perangkat baru tetap besar; berikutnya diambil dari cache.
+- `vercel.json` baru: header cache untuk `sw.js` dan `index.html` agar pembaruan cepat sampai ke HP, serta header keamanan dasar. File `_headers` hanya dipakai Cloudflare dan tidak berpengaruh di Vercel (dibiarkan).
+- Di Vercel: Framework Preset **Other**, Build Command kosong, Output Directory kosong (root).
+- `sw.js` naik ke `gtk-shell-v11`. Tidak ada perubahan database; tidak perlu menjalankan ulang SQL untuk pembaruan ini.
+
+## Pembaruan sebelumnya: libur nasional otomatis
 
 - Kalender Libur kini terisi otomatis dengan **libur nasional dan cuti bersama resmi tahun 2026 dan 2027** (sumber: SKB 3 Menteri No. 1497/2025, 2/2025, 5/2025 untuk 2026 dan No. 1205/2026, 3/2026, 2/2026 untuk 2027). Admin tidak perlu lagi menginput libur nasional.
 - Hari libur nasional dan cuti bersama otomatis menjadi **bukan hari kerja**: presensi ditutup, rekap tidak menghitung Alpa, dan izin/sakit/dinas luar tidak mencatat hari itu. Beranda dan halaman Presensi menampilkan nama hari liburnya.
