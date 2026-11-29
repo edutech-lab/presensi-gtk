@@ -14,10 +14,36 @@ presensi-gtk/
 ├── .gitignore
 ├── README.md
 └── supabase/
-    └── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage
+    └── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional
 ```
 
-## Pembaruan versi ini
+## Pembaruan versi ini: libur nasional otomatis
+
+- Kalender Libur kini terisi otomatis dengan **libur nasional dan cuti bersama resmi tahun 2026 dan 2027** (sumber: SKB 3 Menteri No. 1497/2025, 2/2025, 5/2025 untuk 2026 dan No. 1205/2026, 3/2026, 2/2026 untuk 2027). Admin tidak perlu lagi menginput libur nasional.
+- Hari libur nasional dan cuti bersama otomatis menjadi **bukan hari kerja**: presensi ditutup, rekap tidak menghitung Alpa, dan izin/sakit/dinas luar tidak mencatat hari itu. Beranda dan halaman Presensi menampilkan nama hari liburnya.
+- Warna kalender: merah = libur nasional, kuning = cuti bersama, biru = libur sekolah (input admin), merah muda = bukan hari kerja. Libur nasional/cuti bersama bersifat hanya baca; admin tetap bisa menambah dan menghapus **libur sekolah** (libur semester, dan sebagainya). Bila tanggalnya sama, libur sekolah didahulukan.
+- Pengaturan > Jam Kerja & Hari Kerja: dua kotak centang **Ikuti libur nasional** dan **Ikuti cuti bersama** (bawaan: keduanya dicentang). Hapus centang cuti bersama bila sekolah tetap masuk pada hari cuti bersama.
+- **Catatan:** pengaturan ini juga berlaku untuk tanggal yang sudah lewat. Hari libur nasional 2026 yang sebelumnya terhitung Alpa karena belum diinput kini tidak dihitung lagi. Data presensi dan izin yang sudah tersimpan tidak diubah.
+- **Wajib:** jalankan ulang seluruh `supabase/Supabase_Setup.sql` di Supabase SQL Editor (aman diulang, data tidak hilang). Tanpa itu, tabel `libur_nasional` belum ada dan kalender tidak akan terisi.
+- `sw.js` naik ke `gtk-shell-v10`.
+
+### Libur nasional otomatis: yang tetap perlu dilakukan
+
+Data libur disimpan di tabel `libur_nasional` pada Supabase, bukan diambil dari internet, sehingga selalu sesuai SKB resmi. Dua hal yang tetap perlu diperhatikan:
+
+1. **Tahun berikutnya (2028 dan seterusnya):** setelah SKB 3 Menteri tahun tersebut terbit (biasanya September tahun sebelumnya), tambahkan datanya sekali setahun lewat SQL Editor dengan pola berikut, lalu kalender dan rekap langsung mengikuti. Sebelum datanya ada, kalender tahun itu menampilkan catatan bahwa data libur nasional belum tersedia.
+
+   ```sql
+   set search_path to gtk, public;
+   insert into libur_nasional(tanggal,keterangan,jenis,sumber) values
+     ('2028-01-01','Tahun Baru 2028 Masehi','Libur Nasional','SKB 3 Menteri ...'),
+     ('2028-01-14','Contoh Cuti Bersama','Cuti Bersama','SKB 3 Menteri ...')
+   on conflict (tanggal) do update set keterangan=excluded.keterangan, jenis=excluded.jenis, sumber=excluded.sumber;
+   ```
+
+2. **Perubahan tanggal hari raya:** SKB menyebut tanggal Idul Fitri dan Idul Adha ditetapkan dengan Keputusan Menteri Agama, sehingga bisa bergeser. Bila berubah, hapus tanggal lama dengan `delete from libur_nasional where tanggal = '2027-03-10';` lalu masukkan tanggal baru dengan pola di atas.
+
+## Pembaruan sebelumnya: toleransi terlambat
 
 - Toleransi terlambat: presensi masuk setelah jam masuk sampai batas toleransi berstatus **Toleransi** (bukan Tepat Waktu) dan tidak dihitung terlambat (bawaan 10 menit; contoh jam masuk 07.00: 07.05 dan 07.10 = Toleransi, 07.11 = Terlambat). Diatur admin di Pengaturan > Jam Kerja & Hari Kerja > Toleransi terlambat (menit), rentang 0 - 60, isi 0 untuk tanpa toleransi. Berlaku juga pada koreksi presensi oleh admin. Menit terlambat 0 untuk status Toleransi; untuk Terlambat dihitung dari jam masuk. Pada dashboard dan rekap, status Toleransi masuk hitungan Tepat Waktu (tidak terlambat). Dashboard tidak menampilkan info toleransi. Data presensi yang sudah tersimpan tidak diubah.
 - **Wajib:** jalankan ulang seluruh `supabase/Supabase_Setup.sql` di Supabase SQL Editor (aman diulang, data tidak hilang). Tanpa itu, server belum menerapkan toleransi.

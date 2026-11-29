@@ -53,6 +53,14 @@ create table if not exists libur(
   id text primary key default substr(replace(gen_random_uuid()::text,'-',''),1,10),
   tanggal date not null unique, keterangan text not null);
 
+-- libur nasional & cuti bersama resmi (sumber: SKB 3 Menteri). Dibaca otomatis oleh kalender,
+-- presensi, rekap, dan izin; admin tidak perlu menginput. Libur sekolah tetap di tabel "libur".
+create table if not exists libur_nasional(
+  tanggal date primary key,
+  keterangan text not null,
+  jenis text not null check (jenis in ('Libur Nasional','Cuti Bersama')),
+  sumber text not null default '');
+
 create table if not exists sesi(
   token uuid primary key default gen_random_uuid(), pegawai_id text not null,
   kadaluarsa timestamptz not null default now()+interval '30 days');
@@ -66,6 +74,7 @@ alter table pegawai    enable row level security;
 alter table presensi   enable row level security;
 alter table izin       enable row level security;
 alter table libur      enable row level security;
+alter table libur_nasional enable row level security;
 alter table sesi       enable row level security;
 
 -- ---------- PENGATURAN AWAL ----------
@@ -74,8 +83,72 @@ insert into pengaturan(kunci,nilai) values
  ('LogoURL','https://lh3.googleusercontent.com/d/1GDe6aqXyF_RR6kL3jMCy0vWqaO83jgyp'),
  ('TahunAjaran','2026/2027'),('Semester','1 (Ganjil)'),('JamMasuk','07:00'),('JamPulang','15:00'),
  ('ToleransiJam','3'),('ToleransiTerlambat','10'),('HariKerja','1,2,3,4,5'),('Latitude','-5.4294'),('Longitude','105.2625'),
- ('RadiusMeter','150'),('KepalaSekolah','Nama Kepala Sekolah, M.Pd'),('NIPKepsek','-'),('Kota','Bandar Lampung')
+ ('RadiusMeter','150'),('KepalaSekolah','Nama Kepala Sekolah, M.Pd'),('NIPKepsek','-'),('Kota','Bandar Lampung'),
+ ('LiburNasional','1'),('CutiBersama','1')
 on conflict (kunci) do nothing;
+
+-- ---------- DATA LIBUR NASIONAL & CUTI BERSAMA ----------
+-- Tahun berikutnya: tambahkan blok baru dengan pola yang sama setelah SKB 3 Menteri terbit
+-- (lihat README, bagian "Libur nasional otomatis"). Aman dijalankan ulang: tanggal yang sama diperbarui.
+-- Tanggal Idul Fitri/Idul Adha dapat ditetapkan ulang oleh Menteri Agama; bila berubah, jalankan blok
+-- insert dengan tanggal yang benar (baris tanggal lama dihapus dengan: delete from libur_nasional where tanggal = '...';).
+-- SKB 1497/2025, 2/2025, 5/2025 (19 September 2025) - Tahun 2026
+insert into libur_nasional(tanggal,keterangan,jenis,sumber) values
+  ('2026-01-01','Tahun Baru 2026 Masehi','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-01-16','Isra Mikraj Nabi Muhammad S.A.W.','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-02-17','Tahun Baru Imlek 2577 Kongzili','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-19','Hari Suci Nyepi (Tahun Baru Saka 1948)','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-21','Idul Fitri 1447 Hijriah','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-22','Idul Fitri 1447 Hijriah','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-04-03','Wafat Yesus Kristus','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-04-05','Kebangkitan Yesus Kristus (Paskah)','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-01','Hari Buruh Internasional','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-14','Kenaikan Yesus Kristus','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-27','Idul Adha 1447 Hijriah','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-31','Hari Raya Waisak 2570 BE','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-06-01','Hari Lahir Pancasila','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-06-16','1 Muharam Tahun Baru Islam 1448 Hijriah','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-08-17','Proklamasi Kemerdekaan','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-08-25','Maulid Nabi Muhammad S.A.W.','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-12-25','Kelahiran Yesus Kristus','Libur Nasional','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-02-16','Tahun Baru Imlek 2577 Kongzili','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-18','Hari Suci Nyepi (Tahun Baru Saka 1948)','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-20','Idul Fitri 1447 Hijriah','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-23','Idul Fitri 1447 Hijriah','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-03-24','Idul Fitri 1447 Hijriah','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-15','Kenaikan Yesus Kristus','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-05-28','Idul Adha 1447 Hijriah','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025'),
+  ('2026-12-24','Kelahiran Yesus Kristus','Cuti Bersama','SKB 3 Menteri 1497/2025, 2/2025, 5/2025')
+on conflict (tanggal) do update set keterangan=excluded.keterangan, jenis=excluded.jenis, sumber=excluded.sumber;
+-- SKB 1205/2026, 3/2026, 2/2026 (15 September 2026) - Tahun 2027
+insert into libur_nasional(tanggal,keterangan,jenis,sumber) values
+  ('2027-01-01','Tahun Baru 2027 Masehi','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-01-05','Isra Mikraj Nabi Muhammad S.A.W. 1448 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-02-06','Tahun Baru Imlek 2578 Kongzili','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-08','Hari Suci Nyepi (Tahun Baru Saka 1949)','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-10','Idul Fitri 1448 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-11','Idul Fitri 1448 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-26','Wafat Yesus Kristus','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-28','Kebangkitan Yesus Kristus (Paskah)','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-01','Hari Buruh Internasional','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-06','Kenaikan Yesus Kristus','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-17','Idul Adha 1448 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-20','Hari Raya Waisak 2571 BE','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-06-01','Hari Lahir Pancasila','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-06-06','1 Muharam Tahun Baru Islam 1449 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-08-15','Maulid Nabi Muhammad S.A.W.','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-08-17','Proklamasi Kemerdekaan','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-12-25','Kelahiran Yesus Kristus','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-12-26','Isra Mikraj Nabi Muhammad S.A.W. 1449 Hijriah','Libur Nasional','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-02-05','Tahun Baru Imlek 2578 Kongzili','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-09','Idul Fitri 1448 Hijriah','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-12','Idul Fitri 1448 Hijriah','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-15','Idul Fitri 1448 Hijriah','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-03-25','Wafat Yesus Kristus','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-18','Idul Adha 1448 Hijriah','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-05-19','Hari Raya Waisak 2571 BE','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026'),
+  ('2027-12-24','Kelahiran Yesus Kristus','Cuti Bersama','SKB 3 Menteri 1205/2026, 3/2026, 2/2026')
+on conflict (tanggal) do update set keterangan=excluded.keterangan, jenis=excluded.jenis, sumber=excluded.sumber;
 
 -- jam masuk/pulang per Jenis PTK (awalnya disalin dari jam umum; selanjutnya diatur admin di Pengaturan)
 insert into pengaturan(kunci,nilai)
@@ -105,8 +178,18 @@ create or replace function _jam(ptk text, tipe text) returns text language sql s
   select coalesce(nullif(_cfg('Jam'||tipe||'_'||case ptk when 'Kepala Sekolah' then 'KS' when 'Guru' then 'Guru' when 'Tenaga Kependidikan' then 'Tendik' when 'Tenaga Kependidikan 2' then 'Tendik2' when 'Tenaga Kependidikan 3' then 'Tendik3' else '' end),''),_cfg('Jam'||tipe)) $$;
 create or replace function _tomin(t text) returns int language sql immutable as $$ select split_part(t,':',1)::int*60+split_part(t,':',2)::int $$;
 create or replace function _hm(m int) returns text language sql immutable as $$ select lpad((m/60)::text,2,'0')||':'||lpad((m%60)::text,2,'0') $$;
+-- libur nasional / cuti bersama berlaku bila diikuti di Pengaturan (bawaan: keduanya diikuti)
+create or replace function _nas_on(j text) returns boolean language sql stable as $$
+  select case j when 'Cuti Bersama' then coalesce(_cfg('CutiBersama'),'1')='1' else coalesce(_cfg('LiburNasional'),'1')='1' end $$;
+create or replace function _nas_ket(j text, k text) returns text language sql immutable as $$
+  select case j when 'Cuti Bersama' then 'Cuti Bersama '||k else k end $$;
+-- keterangan libur pada tanggal d (libur sekolah didahulukan, lalu nasional/cuti bersama); null bila bukan libur
+create or replace function _libur_ket(d date) returns text language sql stable as $$
+  select coalesce(
+    (select keterangan from libur where tanggal=d),
+    (select _nas_ket(n.jenis,n.keterangan) from libur_nasional n where n.tanggal=d and _nas_on(n.jenis))) $$;
 create or replace function _work(d date) returns boolean language sql stable as $$
-  select extract(dow from d)::int::text = any(string_to_array(_cfg('HariKerja'),',')) and not exists(select 1 from libur where tanggal=d) $$;
+  select extract(dow from d)::int::text = any(string_to_array(_cfg('HariKerja'),',')) and _libur_ket(d) is null $$;
 create or replace function _d(s text) returns date language plpgsql immutable as $$
 begin
   if s is null or s !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'Rentang tanggal tidak valid'; end if;
@@ -117,7 +200,7 @@ create or replace function _hav(a float8,b float8,c float8,d float8) returns flo
   select 2*6371000*asin(sqrt(power(sin(radians(c-a)/2),2)+cos(radians(a))*cos(radians(c))*power(sin(radians(d-b)/2),2))) $$;
 create or replace function _set() returns jsonb language sql stable as $$
   select coalesce(jsonb_object_agg(kunci,nilai),'{}'::jsonb) from pengaturan
-  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota')
+  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota')
      or kunci ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' $$;
 create or replace function _uobj(r pegawai) returns jsonb language sql stable as $$
   select jsonb_build_object('id',r.id,'nama',r.nama,'username',r.username,'role','Pegawai','jenisPTK',r.jenis_ptk,'status',r.status_kepegawaian,'nip',r.nip,'face',r.face is not null) $$;
@@ -287,6 +370,8 @@ begin
     if o ? 'ToleransiJam' and not coalesce(case when o->>'ToleransiJam' ~ '^\d+(\.\d+)?$' then (o->>'ToleransiJam')::numeric<=6 end,false) then raise exception 'Batas jam antara 0 - 6'; end if;
     if o ? 'ToleransiTerlambat' and not coalesce(case when o->>'ToleransiTerlambat' ~ '^\d+$' then (o->>'ToleransiTerlambat')::int<=60 end,false) then raise exception 'Toleransi terlambat antara 0 - 60 menit'; end if;
     if o ? 'HariKerja' and o->>'HariKerja' !~ '^[0-6](,[0-6])*$' then raise exception 'Hari kerja tidak valid'; end if;
+    if o ? 'LiburNasional' and o->>'LiburNasional' not in ('0','1') then raise exception 'Pengaturan libur nasional tidak valid'; end if;
+    if o ? 'CutiBersama' and o->>'CutiBersama' not in ('0','1') then raise exception 'Pengaturan cuti bersama tidak valid'; end if;
     if o ? 'Latitude' and not coalesce(case when o->>'Latitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Latitude')::float8)<=90 end,false) then raise exception 'Latitude tidak valid'; end if;
     if o ? 'Longitude' and not coalesce(case when o->>'Longitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Longitude')::float8)<=180 end,false) then raise exception 'Longitude tidak valid'; end if;
     if o ? 'RadiusMeter' and not coalesce(case when o->>'RadiusMeter' ~ '^\d+(\.\d+)?$' then (o->>'RadiusMeter')::float8>=10 end,false) then raise exception 'Radius minimal 10 meter'; end if;
@@ -294,14 +379,19 @@ begin
       if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' and o->>k !~ '^([01]\d|2[0-3]):[0-5]\d$' then raise exception 'Format jam salah'; end if;
     end loop;
     for k in select jsonb_object_keys(o) loop
-      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota']) then
+      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota']) then
         insert into pengaturan(kunci,nilai) values(k,trim(coalesce(o->>k,''))) on conflict (kunci) do update set nilai=excluded.nilai;
       end if;
     end loop;
     return _set();
 
   elsif a='listLibur' then
-    return coalesce((select jsonb_agg(jsonb_build_object('id',id,'tgl',tanggal::text,'ket',keterangan) order by tanggal) from libur),'[]');
+    -- libur sekolah (src manual, bisa dihapus) + libur nasional/cuti bersama otomatis (src nasional/cuti, hanya baca)
+    return coalesce((select jsonb_agg(q.x order by q.x->>'tgl') from (
+      select jsonb_build_object('id',id,'tgl',tanggal::text,'ket',keterangan,'src','manual') x from libur
+      union all
+      select jsonb_build_object('id','','tgl',n.tanggal::text,'ket',_nas_ket(n.jenis,n.keterangan),'src',case n.jenis when 'Cuti Bersama' then 'cuti' else 'nasional' end)
+      from libur_nasional n where _nas_on(n.jenis) and not exists(select 1 from libur l where l.tanggal=n.tanggal)) q),'[]');
 
   elsif a='saveLibur' then
     f:=_d(p->>'from'); t:=_d(p->>'to');
@@ -322,7 +412,7 @@ begin
     select * into z from izin where pegawai_id=u.id and tanggal=td;
     return jsonb_build_object('rec',case when r.id is null then null else _pres(r) end,
       'izin',case when z.id is null then null else jsonb_build_object('jenis',z.jenis,'ket',z.keterangan) end,
-      'libur',coalesce((select keterangan from libur where tanggal=td),''),'workday',_work(td));
+      'libur',coalesce(_libur_ket(td),''),'workday',_work(td));
 
   elsif a='enrollFace' then
     if u.face is not null then raise exception 'Wajah sudah terdaftar. Hubungi admin untuk mereset data wajah.'; end if;
@@ -335,7 +425,7 @@ begin
     k:=p->>'type';
     if k not in ('masuk','pulang') then raise exception 'Jenis presensi tidak valid'; end if;
     if not _work(td) then
-      raise exception '%',coalesce('Hari ini libur: '||(select keterangan from libur where tanggal=td),'Hari ini bukan hari kerja'); end if;
+      raise exception '%',coalesce('Hari ini libur: '||_libur_ket(td),'Hari ini bukan hari kerja'); end if;
     select * into z from izin where pegawai_id=u.id and tanggal=td;
     if found then raise exception 'Hari ini Anda tercatat: %',z.jenis; end if;
     if p->>'lat' is null or p->>'lng' is null then raise exception 'Lokasi GPS tidak terbaca. Aktifkan GPS dan izinkan akses lokasi.'; end if;
@@ -419,7 +509,7 @@ begin
         union all
         select tanggal,jam_pulang,nama,'pulang' from presensi where tanggal>=td-14 and (adm or pegawai_id=u.id) and jam_pulang is not null) y
       order by tgl desc,jam desc limit 6) q;
-    o:=jsonb_build_object('workday',_work(td),'liburKet',coalesce((select keterangan from libur where tanggal=td),''),
+    o:=jsonb_build_object('workday',_work(td),'liburKet',coalesce(_libur_ket(td),''),
        'week',jsonb_build_object('labels',wl,'tepat',wt,'telat',wtl,'izin',wi),'recent',rec);
     if adm then
       tw:=coalesce((select jsonb_agg(e) from jsonb_array_elements(w) e where e->>'tgl'=td::text),'[]'); c:=_cnt(tw);
