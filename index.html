@@ -440,7 +440,6 @@ html,body{overscroll-behavior:none}
 #gtk .card.cprof2{display:none}
 #gtk .mnm{display:none}
 #gtk .stat .xs{font-style:normal}
-#gtk .lg-r h3.lg-t{display:none}
 @media(max-width:640px){
 #gtk .bi{display:none}
 #gtk .stat.tl,#gtk .card.cbar,#gtk .card.cact{display:none}
@@ -461,23 +460,6 @@ html,body{overscroll-behavior:none}
 #gtk .stat .xs{display:none}
 #gtk #hSub .sep{display:none}
 #gtk #hSub .ta{display:block}
-#gtk .lg-l{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:calc(30px + var(--sat,0px)) 22px 2px}
-#gtk .lg-l img{grid-row:1/3;width:67px;height:67px;margin:0}
-#gtk .lg-l h1{align-self:end;font-size:clamp(11px,3.4vw,13.5px);letter-spacing:.05em;line-height:1.25}
-#gtk .lg-l em{align-self:start;display:block;font-size:12px;opacity:.8;margin-top:2px}
-#gtk .lg-l h2,#gtk .lg-l p{display:none}
-#gtk .lg-r{position:relative;overflow:hidden;margin:20px auto calc(24px + var(--sab,0px));padding:28px 22px 22px;border-radius:22px;box-shadow:0 22px 50px rgba(0,10,50,.38)}
-#gtk .lg-r:before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#1a6fe8,#22d3ee)}
-#gtk .lg-r h3{display:none}
-#gtk .lg-r h3.lg-t{display:block;font-size:24px;line-height:1.2;font-weight:800;color:#0f172a}
-#gtk .lg-r h3.lg-t span{color:#1a6fe8}
-#gtk .lg-r p.s{font-size:13.5px;margin:8px 0 20px;padding-bottom:16px;border-bottom:1px solid #e8eef8}
-#gtk .lg-r .f>span{font-size:12.5px;color:#334155}
-#gtk .lg-r .in{min-height:48px;border-radius:12px;border-color:#d5deee;background-repeat:no-repeat;background-position:14px center;background-size:18px;padding:12px 14px 12px 44px}
-#gtk #lgU{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E")}
-#gtk #lgP{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");padding-right:48px}
-#gtk #lgEye{top:8px;right:8px}
-#gtk #lgBtn{min-height:50px;font-size:15.5px;border-radius:13px;margin-top:6px}
 }
 </style>
 </head>
@@ -497,7 +479,7 @@ html,body{overscroll-behavior:none}
     <div class="lg-f" id="lgFeat"></div>
   </div>
   <form class="lg-r" id="lgForm" autocomplete="on">
-    <h3>Selamat Datang</h3><h3 class="lg-t">Presensi Guru &amp;<br/><span>Tenaga Kependidikan</span></h3><p class="s" id="lgSub">Masuk untuk melanjutkan</p>
+    <h3>Selamat Datang</h3><p class="s" id="lgSub">Masuk untuk melanjutkan</p>
     <label class="f"><span>Username</span><input class="in" id="lgU" autocomplete="username" required placeholder="Masukkan username"/></label>
     <label class="f"><span>Password</span><div class="pw"><input class="in" id="lgP" type="password" autocomplete="current-password" required placeholder="Masukkan password"/><button type="button" data-a="eye" aria-label="Tampilkan password" id="lgEye"></button></div></label>
     <button class="btn full" id="lgBtn" type="submit">Masuk</button>
