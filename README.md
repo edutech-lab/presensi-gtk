@@ -19,7 +19,16 @@ presensi-gtk/
     └── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional
 ```
 
-## Pembaruan versi ini: lebih ringan saat dibuka
+## Pembaruan versi ini: penyesuaian tampilan HP
+
+Berlaku hanya di layar HP (lebar 640 px ke bawah); tampilan laptop dan tablet tidak berubah.
+
+- **Beranda:** tiga baris Disiplin, Integritas, Tanggung Jawab di banner disembunyikan agar banner tidak terlalu tinggi. Kartu Terlambat disembunyikan sehingga kartu Izin/Sakit/DL naik ke samping kartu Hadir. Kartu grafik kehadiran 7 hari dan kartu Aktivitas Terbaru juga disembunyikan.
+- **Izin / Sakit / DL:** kolom Dicatat oleh disembunyikan.
+- Perbaikan: kelas CSS legenda kalender yang bentrok dengan keterangan diagram lingkaran di Beranda sudah dipisah.
+- `sw.js` naik ke `gtk-shell-v12`. Tidak ada perubahan database.
+
+## Pembaruan sebelumnya: lebih ringan saat dibuka
 
 - Pustaka berat tidak lagi dimuat saat aplikasi dibuka. **Chart.js** dimuat saat Beranda tampil, **xlsx** (Excel) saat halaman Data Pegawai atau Rekap dibuka, dan **Leaflet** (peta) saat Presensi atau Pengaturan dibuka. Halaman login tidak lagi menunggu keempat pustaka diunduh; hanya supabase-js yang dimuat di latar belakang.
 - CSS Leaflet tidak lagi menahan tampilan awal. Ditambah `preconnect` ke CDN agar sambungan lebih cepat.
