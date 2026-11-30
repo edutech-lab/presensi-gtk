@@ -437,11 +437,25 @@ html,body{overscroll-behavior:none}
 #gtk .rkp .rkt .tkm .kc,#gtk .rkp .rkt .tkp .kc{min-width:0;align-items:center}
 }
 /* ===== PENYESUAIAN TAMPILAN HP (Beranda & Izin) ===== */
+#gtk .card.cprof2{display:none}
+#gtk .mnm{display:none}
 @media(max-width:640px){
 #gtk .bi{display:none}
 #gtk .stat.tl,#gtk .card.cbar,#gtk .card.cact{display:none}
 #gtk .stats .stat:last-child{grid-column:auto}
 #gtk .cby{display:none}
+#gtk .card.cprof1{display:none}
+#gtk .card.cprof2{display:block}
+#izW table{table-layout:auto;font-size:11.5px}
+#izW th{padding:8px 4px;font-size:10px;letter-spacing:0;white-space:normal}
+#izW td{padding:7px 4px}
+#izW td.nw{white-space:normal}
+#izW th.cn,#izW td.cn{display:none}
+#izW .mnm{display:block;font-weight:700;color:#0b2a6b}
+#izW .chip{padding:2px 7px;font-size:10.5px}
+#izW .lamp{gap:3px}
+#izW .ib.d{width:26px;height:26px;border-radius:8px}
+#izW .ib.d svg{width:13px;height:13px}
 }
 </style>
 </head>
@@ -750,15 +764,16 @@ PAGES.dash=async()=>{const d=await api('dashboard'),adm=S.user.role==='Admin',st
     pieL=['Tepat Waktu','Terlambat','Izin','Sakit','Dinas Luar','Alpa'];title2='Rekap Bulan Ini'}
   const cols=['#16a34a','#ef4444','#f59e0b','#06b6d4','#8b5cf6','#94a3b8'],tot=d.pie.reduce((a,b)=>a+b,0);
   const jj=jamOf(S.user.jenisPTK);const ketJam=adm?PTK.map(p=>{const j=jamOf(p);return `<div class="kv"><span>${esc(p)}</span><b>${esc(j.m)} / ${esc(j.p)}</b></div>`}).join('')+`<div class="kv"><span>Batas absen sebelum/sesudah</span><b>${esc(st.ToleransiJam)} jam</b></div>`:`<div class="kv"><span>Jam masuk / pulang</span><b>${esc(jj.m)} / ${esc(jj.p)}</b></div><div class="kv"><span>Absen masuk dibuka</span><b>${hm(toMin(jj.m)-st.ToleransiJam*60)} - ${hm(toMin(jj.m)+st.ToleransiJam*60)}</b></div><div class="kv"><span>Absen pulang dibuka</span><b>${hm(toMin(jj.p)-st.ToleransiJam*60)} - ${hm(toMin(jj.p)+st.ToleransiJam*60)}</b></div>`;const info=d.liburKet?'Hari ini libur: '+esc(d.liburKet):(!d.workday?'Hari ini bukan hari kerja.':(adm?'Jam kerja diatur per Jenis PTK.':'Jam kerja hari ini '+esc(jj.m)+' - '+esc(jj.p)+' WIB.'));
+  const prof=c=>`<div class="card nm ${c}"><div class="ch"><h3>${ic('briefcase')} Profil Singkat</h3></div><div class="kv"><span>Nama</span><b>${esc(S.user.nama)}</b></div><div class="kv"><span>Jenis PTK</span><b>${esc(S.user.jenisPTK)}</b></div><div class="kv"><span>Status</span><b>${esc(S.user.status)}</b></div></div>`;
   setView(`<div class="ban"><div><h2>Hadir Tepat Waktu,<br/>Wujudkan <em>Pendidikan Unggul</em></h2><p>Selamat datang, <b>${esc(S.user.nama)}</b>. ${info}</p>
     <button class="btn" data-a="go" data-p="${adm?'rekap':'presensi'}">${ic(adm?'chart':'camera',16)} ${adm?'Lihat Rekap Presensi':'Presensi Sekarang'}</button></div>
     <div class="bi"><div>${ic('clock',34)}<span>Disiplin<small>Hadir tepat waktu</small></span></div><div>${ic('shield',34)}<span>Integritas<small>Jujur dan transparan</small></span></div><div>${ic('target',34)}<span>Tanggung Jawab<small>Layani peserta didik</small></span></div></div></div>
     <div class="stats">${cards}</div>
     <div class="g3"><div class="card nm cbar"><div class="ch"><h3>${ic('chart')} ${adm?'Kehadiran 7 Hari Terakhir':'Kehadiran Saya 7 Hari'}</h3></div><div class="chh"><canvas id="cBar"></canvas></div></div>
-    <div class="card nm"><div class="ch"><h3>${ic('target')} ${title2}</h3></div><div class="dn"><div class="chh"><canvas id="cPie"></canvas></div><div class="lgd">${pieL.map((l,i)=>`<div><i style="background:${cols[i]}"></i><span>${l}</span><b>${d.pie[i]}</b></div>`).join('')}</div></div></div>
+    ${adm?'':prof('cprof2')}<div class="card nm"><div class="ch"><h3>${ic('target')} ${title2}</h3></div><div class="dn"><div class="chh"><canvas id="cPie"></canvas></div><div class="lgd">${pieL.map((l,i)=>`<div><i style="background:${cols[i]}"></i><span>${l}</span><b>${d.pie[i]}</b></div>`).join('')}</div></div></div>
     <div class="card nm cact"><div class="ch"><h3>${ic('clock')} Aktivitas Terbaru</h3></div>${d.recent.length?d.recent.map(r=>`<div class="act"><i style="background:${r.aksi==='masuk'?'#1a6fe8':'#f59e0b'}">${ic(r.aksi==='masuk'?'check':'logout',16)}</i><div><b>Presensi ${r.aksi}</b><small>${esc(r.nama)} · ${esc(fd(r.tgl))}</small></div><time>${esc(r.jam)}</time></div>`).join(''):'<div class="empty">Belum ada aktivitas</div>'}</div></div>
     <div class="g2">${adm?`<div class="card nm"><div class="ch"><h3>${ic('users')} Kehadiran per Jenis PTK (hari ini)</h3></div>${d.ptk.map(p=>{const pc=p.t?Math.round(p.h*100/p.t):0;return `<div class="pg"><div><span>${p.l}</span><span>${p.h}/${p.t} (${pc}%)</span></div><p><i style="width:${pc}%"></i></p></div>`}).join('')}</div>`
-    :`<div class="card nm"><div class="ch"><h3>${ic('briefcase')} Profil Singkat</h3></div><div class="kv"><span>Nama</span><b>${esc(S.user.nama)}</b></div><div class="kv"><span>Jenis PTK</span><b>${esc(S.user.jenisPTK)}</b></div><div class="kv"><span>Status</span><b>${esc(S.user.status)}</b></div></div>`}
+    :prof('cprof1')}
     <div class="card nm"><div class="ch"><h3>${ic('clock')} Ketentuan Presensi</h3></div>${ketJam}<div class="kv"><span>Radius lokasi</span><b>${esc(st.RadiusMeter)} meter</b></div></div></div>`);
   mkChart('#cBar',{type:'bar',data:{labels:d.week.labels,datasets:[{label:'Tepat Waktu',data:d.week.tepat,backgroundColor:'#22c55e',borderRadius:4,stack:'a'},{label:'Terlambat',data:d.week.telat,backgroundColor:'#ef4444',borderRadius:4,stack:'a'},{label:'Izin/Sakit/DL',data:d.week.izin,backgroundColor:'#8b5cf6',borderRadius:4,stack:'a'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
   mkChart('#cPie',{type:'doughnut',data:{labels:pieL,datasets:[{data:tot?d.pie:[1],backgroundColor:tot?cols:['#e2e8f0'],borderWidth:0}]},options:{cutout:'68%',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:!!tot}}},plugins:[{id:'ct',afterDraw(c){const x=c.ctx,a=c.chartArea,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#0f1d3a';x.font="800 22px 'Plus Jakarta Sans'";x.fillText(tot,cx,cy+5);x.fillStyle='#64748b';x.font="600 10px 'Plus Jakarta Sans'";x.fillText(adm?'Pegawai':'Hari',cx,cy+20);x.restore()}}]})};
@@ -1075,7 +1090,7 @@ PAGES.izin=async()=>{const a=S.user.role==='Admin';if(a&&!S.peg)S.peg=await api(
   $('#izGo').onclick=()=>{pnReset('iz');izLoad()};$('#izAdd').onclick=izForm;await izLoad()};
 async function izLoad(){S.iz.from=$('#izF').value;S.iz.to=$('#izT').value;if(S.user.role==='Admin')S.iz.pid=$('#izG').value;
   const L=await api('listIzin',{from:S.iz.from,to:S.iz.to,pid:S.iz.pid});S.izL=L;const a=S.user.role==='Admin',pr=pnSlice('iz',L);
-  $('#izW').innerHTML=`<table><thead><tr><th>No</th><th>Tanggal</th>${a?'<th class="cn">Nama</th>':''}<th>Jenis</th><th>Keterangan</th><th>Lampiran</th><th class="cby">Dicatat oleh</th><th>Aksi</th></tr></thead><tbody>${L.length?pr.items.map((r,i)=>`<tr><td>${pr.a+i+1}</td><td class="nw">${esc(fdh(r.tgl))}</td>${a?`<td class="cn"><b>${esc(r.nama)}</b></td>`:''}<td>${stChip(r.jenis)}</td><td>${esc(r.ket)}</td><td class="nw">${r.lamp?`<div class="lamp"><button class="ib d" data-a="izPrev" data-id="${esc(r.id)}" title="Lihat lampiran">${ic('eye',15)}</button><button class="ib d" data-a="izDl" data-id="${esc(r.id)}" title="Unduh lampiran">${ic('dl',15)}</button></div>`:'<span style="color:#94a3b8">-</span>'}</td><td class="cby">${esc(r.oleh)}</td><td><button class="ib d r" data-a="izDel" data-id="${esc(r.id)}">${ic('trash',15)}</button></td></tr>`).join(''):`<tr><td colspan="${a?8:7}" class="empty">Belum ada data</td></tr>`}</tbody></table>`;pnShow('#izPn','iz',pr,izLoad)}
+  $('#izW').innerHTML=`<table><thead><tr><th>No</th><th>Tanggal</th>${a?'<th class="cn">Nama</th>':''}<th>Jenis</th><th>Keterangan</th><th>Lampiran</th><th class="cby">Dicatat oleh</th><th>Aksi</th></tr></thead><tbody>${L.length?pr.items.map((r,i)=>`<tr><td>${pr.a+i+1}</td><td class="nw">${esc(fdh(r.tgl))}</td>${a?`<td class="cn"><b>${esc(r.nama)}</b></td>`:''}<td>${stChip(r.jenis)}</td><td>${a?`<span class="mnm">${esc(r.nama)}</span>`:''}${esc(r.ket)}</td><td class="nw">${r.lamp?`<div class="lamp"><button class="ib d" data-a="izPrev" data-id="${esc(r.id)}" title="Lihat lampiran">${ic('eye',15)}</button><button class="ib d" data-a="izDl" data-id="${esc(r.id)}" title="Unduh lampiran">${ic('dl',15)}</button></div>`:'<span style="color:#94a3b8">-</span>'}</td><td class="cby">${esc(r.oleh)}</td><td><button class="ib d r" data-a="izDel" data-id="${esc(r.id)}">${ic('trash',15)}</button></td></tr>`).join(''):`<tr><td colspan="${a?8:7}" class="empty">Belum ada data</td></tr>`}</tbody></table>`;pnShow('#izPn','iz',pr,izLoad)}
 A.izDel=async t=>{if(await ask('Hapus data ini?')){try{await api('deleteIzin',{id:t.dataset.id});toast('Data dihapus');izLoad()}catch(e){toast(e.message,'err')}}};
 A.izPrev=async t=>{const r=(S.izL||[]).find(x=>x.id===t.dataset.id);if(!r||!r.lamp)return;
   try{const b=await suratBlob(r),u=URL.createObjectURL(b),pdf=b.type==='application/pdf';

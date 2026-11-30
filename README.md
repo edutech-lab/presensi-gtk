@@ -25,8 +25,10 @@ Berlaku hanya di layar HP (lebar 640 px ke bawah); tampilan laptop dan tablet ti
 
 - **Beranda:** tiga baris Disiplin, Integritas, Tanggung Jawab di banner disembunyikan agar banner tidak terlalu tinggi. Kartu Terlambat disembunyikan sehingga kartu Izin/Sakit/DL naik ke samping kartu Hadir. Kartu grafik kehadiran 7 hari dan kartu Aktivitas Terbaru juga disembunyikan.
 - **Izin / Sakit / DL:** kolom Dicatat oleh disembunyikan.
+- **Beranda (pegawai):** kartu Profil Singkat dipindah ke atas kartu Rekap Bulan Ini.
+- **Izin / Sakit / DL:** tabel dipadatkan (font dan jarak lebih kecil, tanggal boleh turun baris) sehingga pas di layar HP tanpa digeser. Di tampilan admin, nama pegawai pindah ke bawah/atas Keterangan karena kolom Nama disembunyikan.
 - Perbaikan: kelas CSS legenda kalender yang bentrok dengan keterangan diagram lingkaran di Beranda sudah dipisah.
-- `sw.js` naik ke `gtk-shell-v12`. Tidak ada perubahan database.
+- `sw.js` naik ke `gtk-shell-v13`. Tidak ada perubahan database.
 
 ## Pembaruan sebelumnya: lebih ringan saat dibuka
 
