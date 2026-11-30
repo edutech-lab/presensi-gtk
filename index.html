@@ -439,6 +439,8 @@ html,body{overscroll-behavior:none}
 /* ===== PENYESUAIAN TAMPILAN HP (Beranda & Izin) ===== */
 #gtk .card.cprof2{display:none}
 #gtk .mnm{display:none}
+#gtk .stat .xs{font-style:normal}
+#gtk .lg-r h3.lg-t{display:none}
 @media(max-width:640px){
 #gtk .bi{display:none}
 #gtk .stat.tl,#gtk .card.cbar,#gtk .card.cact{display:none}
@@ -456,6 +458,26 @@ html,body{overscroll-behavior:none}
 #izW .lamp{gap:3px}
 #izW .ib.d{width:26px;height:26px;border-radius:8px}
 #izW .ib.d svg{width:13px;height:13px}
+#gtk .stat .xs{display:none}
+#gtk #hSub .sep{display:none}
+#gtk #hSub .ta{display:block}
+#gtk .lg-l{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:calc(30px + var(--sat,0px)) 22px 2px}
+#gtk .lg-l img{grid-row:1/3;width:67px;height:67px;margin:0}
+#gtk .lg-l h1{align-self:end;font-size:clamp(11px,3.4vw,13.5px);letter-spacing:.05em;line-height:1.25}
+#gtk .lg-l em{align-self:start;display:block;font-size:12px;opacity:.8;margin-top:2px}
+#gtk .lg-l h2,#gtk .lg-l p{display:none}
+#gtk .lg-r{position:relative;overflow:hidden;margin:20px auto calc(24px + var(--sab,0px));padding:28px 22px 22px;border-radius:22px;box-shadow:0 22px 50px rgba(0,10,50,.38)}
+#gtk .lg-r:before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#1a6fe8,#22d3ee)}
+#gtk .lg-r h3{display:none}
+#gtk .lg-r h3.lg-t{display:block;font-size:24px;line-height:1.2;font-weight:800;color:#0f172a}
+#gtk .lg-r h3.lg-t span{color:#1a6fe8}
+#gtk .lg-r p.s{font-size:13.5px;margin:8px 0 20px;padding-bottom:16px;border-bottom:1px solid #e8eef8}
+#gtk .lg-r .f>span{font-size:12.5px;color:#334155}
+#gtk .lg-r .in{min-height:48px;border-radius:12px;border-color:#d5deee;background-repeat:no-repeat;background-position:14px center;background-size:18px;padding:12px 14px 12px 44px}
+#gtk #lgU{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E")}
+#gtk #lgP{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");padding-right:48px}
+#gtk #lgEye{top:8px;right:8px}
+#gtk #lgBtn{min-height:50px;font-size:15.5px;border-radius:13px;margin-top:6px}
 }
 </style>
 </head>
@@ -475,7 +497,7 @@ html,body{overscroll-behavior:none}
     <div class="lg-f" id="lgFeat"></div>
   </div>
   <form class="lg-r" id="lgForm" autocomplete="on">
-    <h3>Selamat Datang</h3><p class="s" id="lgSub">Masuk untuk melanjutkan</p>
+    <h3>Selamat Datang</h3><h3 class="lg-t">Presensi Guru &amp;<br/><span>Tenaga Kependidikan</span></h3><p class="s" id="lgSub">Masuk untuk melanjutkan</p>
     <label class="f"><span>Username</span><input class="in" id="lgU" autocomplete="username" required placeholder="Masukkan username"/></label>
     <label class="f"><span>Password</span><div class="pw"><input class="in" id="lgP" type="password" autocomplete="current-password" required placeholder="Masukkan password"/><button type="button" data-a="eye" aria-label="Tampilkan password" id="lgEye"></button></div></label>
     <button class="btn full" id="lgBtn" type="submit">Masuk</button>
@@ -686,7 +708,7 @@ function buildShell(){const u=S.user;$('#side').dataset.ok=1;
   $('#side').innerHTML=`<div class="brand">${brandHtml()}</div>`+MENU[u.role].map(m=>`<a class="nv" data-a="go" data-p="${m[2]}">${ic(m[0],20)}<span>${m[1]}</span></a>`).join('');
   $('#bnav').innerHTML=MENU[u.role].map(m=>`<a class="nv" data-a="go" data-p="${m[2]}" title="${m[1]}">${ic(m[0],20)}<span>${m[1]}</span></a>`).join('');$('#hMenu').innerHTML=ic('menu',20);$('#uName').textContent=u.nama;$('#uRole').textContent=u.role==='Admin'?'Administrator':(u.jenisPTK||'Pegawai');$('#uAv').textContent=(u.nama||'?').trim().charAt(0).toUpperCase();
   $('#um').innerHTML=`<a data-a="go" data-p="set">${ic('gear')} Pengaturan</a><a data-a="logout">${ic('logout')} Keluar</a>`;
-  $('#hSub').textContent=(S.st.NamaSekolah||'')+' · TA '+(S.st.TahunAjaran||'')+' - '+(S.st.Semester||'')}
+  $('#hSub').innerHTML=esc(S.st.NamaSekolah||'')+'<span class="sep"> · </span><span class="ta">TA '+esc(S.st.TahunAjaran||'')+' - '+esc(S.st.Semester||'')+'</span>'}
 function tick(){const w=wib();const e=$('#clk');if(e)e.textContent=HARIF[dow(w.date)]+', '+fd(w.date)+' · '+w.time+' WIB'}
 setInterval(tick,1000);
 
@@ -760,7 +782,7 @@ PAGES.dash=async()=>{const d=await api('dashboard'),adm=S.user.role==='Admin',st
   const sc=(i,l,v,sub,c,t,x)=>`<div class="stat ${x||''}" style="--c:${c};--t:${t}"><i>${ic(i,22)}</i><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`;
   if(adm){cards=sc('users','Total Pegawai',d.total,(d.ks?'KS '+d.ks+' · ':'')+'Guru '+d.guru+' · Tendik '+d.tendik,'#1a6fe8','#e3eeff')+sc('check','Hadir Hari Ini',d.hadir,'Tepat waktu '+d.tepat,'#16a34a','#dcfce7')+sc('clock','Terlambat',d.telat,'dari '+d.hadir+' yang hadir','#ef4444','#fee2e2','tl')+sc('file','Izin/Sakit/DL',d.izin+d.sakit+d.dl,'Izin '+d.izin+' · Sakit '+d.sakit+' · DL '+d.dl,'#8b5cf6','#ede9fe')+sc('alert','Belum Presensi',d.belum,d.workday?'hari kerja':'bukan hari kerja','#f59e0b','#fef3c7');
     pieL=['Tepat Waktu','Terlambat','Izin','Sakit','Dinas Luar','Belum Presensi'];title2='Kehadiran Hari Ini'}
-  else{const m=d.me,r=m.rec||{};cards=sc('clock','Jam Masuk',r.masuk||'--:--',r.stMasuk||(m.izin?m.izin.jenis:'Belum presensi'),'#1a6fe8','#e3eeff')+sc('clock','Jam Pulang',r.pulang||'--:--',r.stPulang||'Belum presensi','#f59e0b','#fef3c7')+sc('check','Hadir Bulan Ini',m.bulan.hadir,'Tepat waktu '+m.bulan.tepat,'#16a34a','#dcfce7')+sc('alert','Terlambat',m.bulan.telat,'bulan ini','#ef4444','#fee2e2','tl')+sc('file','Izin/Sakit/DL',m.bulan.izin+m.bulan.sakit+m.bulan.dl,'Alpa '+m.bulan.alpa,'#8b5cf6','#ede9fe');
+  else{const m=d.me,r=m.rec||{};cards=sc('clock','Jam Masuk',r.masuk||'--:--',r.stMasuk||(m.izin?m.izin.jenis:'Belum presensi'),'#1a6fe8','#e3eeff')+sc('clock','Jam Pulang',r.pulang||'--:--',r.stPulang||'Belum presensi','#f59e0b','#fef3c7')+sc('check','Hadir<em class="xs"> Bulan Ini</em>',m.bulan.hadir,'Tepat waktu '+m.bulan.tepat,'#16a34a','#dcfce7')+sc('alert','Terlambat',m.bulan.telat,'bulan ini','#ef4444','#fee2e2','tl')+sc('file','Izin/Sakit/DL',m.bulan.izin+m.bulan.sakit+m.bulan.dl,'Alpa '+m.bulan.alpa,'#8b5cf6','#ede9fe');
     pieL=['Tepat Waktu','Terlambat','Izin','Sakit','Dinas Luar','Alpa'];title2='Rekap Bulan Ini'}
   const cols=['#16a34a','#ef4444','#f59e0b','#06b6d4','#8b5cf6','#94a3b8'],tot=d.pie.reduce((a,b)=>a+b,0);
   const jj=jamOf(S.user.jenisPTK);const ketJam=adm?PTK.map(p=>{const j=jamOf(p);return `<div class="kv"><span>${esc(p)}</span><b>${esc(j.m)} / ${esc(j.p)}</b></div>`}).join('')+`<div class="kv"><span>Batas absen sebelum/sesudah</span><b>${esc(st.ToleransiJam)} jam</b></div>`:`<div class="kv"><span>Jam masuk / pulang</span><b>${esc(jj.m)} / ${esc(jj.p)}</b></div><div class="kv"><span>Absen masuk dibuka</span><b>${hm(toMin(jj.m)-st.ToleransiJam*60)} - ${hm(toMin(jj.m)+st.ToleransiJam*60)}</b></div><div class="kv"><span>Absen pulang dibuka</span><b>${hm(toMin(jj.p)-st.ToleransiJam*60)} - ${hm(toMin(jj.p)+st.ToleransiJam*60)}</b></div>`;const info=d.liburKet?'Hari ini libur: '+esc(d.liburKet):(!d.workday?'Hari ini bukan hari kerja.':(adm?'Jam kerja diatur per Jenis PTK.':'Jam kerja hari ini '+esc(jj.m)+' - '+esc(jj.p)+' WIB.'));

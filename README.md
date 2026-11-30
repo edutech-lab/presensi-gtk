@@ -27,8 +27,11 @@ Berlaku hanya di layar HP (lebar 640 px ke bawah); tampilan laptop dan tablet ti
 - **Izin / Sakit / DL:** kolom Dicatat oleh disembunyikan.
 - **Beranda (pegawai):** kartu Profil Singkat dipindah ke atas kartu Rekap Bulan Ini.
 - **Izin / Sakit / DL:** tabel dipadatkan (font dan jarak lebih kecil, tanggal boleh turun baris) sehingga pas di layar HP tanpa digeser. Di tampilan admin, nama pegawai pindah ke bawah/atas Keterangan karena kolom Nama disembunyikan.
+- **Bar atas (semua halaman):** nama sekolah dan tahun ajaran dipisah menjadi dua baris rapi (nama sekolah di atas, tahun ajaran di bawahnya).
+- **Beranda (pegawai):** label kartu "Hadir Bulan Ini" dipersingkat menjadi "Hadir" agar tidak turun baris.
+- **Login:** teks "Presensi digital berbasis..." disembunyikan; judul "Presensi Guru & Tenaga Kependidikan" pindah ke dalam kartu menggantikan "Selamat Datang" (baris pertama hitam, baris kedua biru). Logo mengecil menjadi 80% dengan nama sekolah dan moto di kanannya. Kartu login diperhalus: garis aksen di atas, ikon pada kolom username dan password, kolom dan tombol lebih tinggi.
 - Perbaikan: kelas CSS legenda kalender yang bentrok dengan keterangan diagram lingkaran di Beranda sudah dipisah.
-- `sw.js` naik ke `gtk-shell-v13`. Tidak ada perubahan database.
+- `sw.js` naik ke `gtk-shell-v15`. Tidak ada perubahan database.
 
 ## Pembaruan sebelumnya: lebih ringan saat dibuka
 
