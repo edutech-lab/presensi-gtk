@@ -487,7 +487,7 @@ begin
       insert into presensi(tanggal,pegawai_id,nip,nama,jam_masuk,status_masuk,menit_terlambat,jam_pulang,status_pulang,menit_awal,keterangan)
       values(d,x.id,x.nip,x.nama,nullif(p->>'masuk',''),case when nm is null then null when nm>jm+_tt() then 'Terlambat' when nm>jm then 'Toleransi' else 'Tepat Waktu' end,case when nm is null then null when nm>jm+_tt() then nm-jm else 0 end,
              nullif(p->>'pulang',''),case when tol is null then null when tol<jp then 'Pulang Lebih Awal' else 'Tepat Waktu' end,case when tol is null then null else greatest(0,jp-tol) end,
-             coalesce(nullif(v,''),'Koreksi admin'));
+             case when coalesce(p->>'ket','')='' then 'Koreksi admin' else v end);
     elsif k<>'Alpa' then
       insert into izin(tanggal,pegawai_id,nip,nama,jenis,keterangan,dibuat_oleh,lampiran_url,lampiran_tipe) values(d,x.id,x.nip,x.nama,k,v,'Admin',coalesce(lm,''),coalesce(lt,''));
     end if;

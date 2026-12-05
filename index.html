@@ -579,6 +579,7 @@ const isIz=t=>t==='Izin'||/^Cuti /.test(t||'');
 const STC={'Cuti Tahunan':'a','Cuti Melahirkan':'a','Cuti Ibadah Haji':'a','Tepat Waktu':'g','Toleransi':'a','Hadir':'g','Terlambat':'r','Pulang Lebih Awal':'r','Alpa':'r','Izin':'a','Sakit':'c','Dinas Luar':'v','Belum':'n'};
 const stLate=(st,m)=>{if(st!=='Terlambat'&&st!=='Pulang Lebih Awal')return'';const n=+m||0;return n>0&&n<=10?'a':'r'};
 const stChip=t=>t?chip(t==='Belum'?'Belum Presensi':t,STC[t]||'n'):'';
+const stChipM=(t,m)=>{const k=stLate(t,m);return k?chip(t,k):stChip(t)};
 const fld=(l,inner,c)=>`<label class="f ${c||''}"><span>${l}</span>${inner}</label>`;
 const KOP_KOTA='assets/kop-kota.png';
 const KOP_SCH='assets/kop-sch.png';
@@ -829,7 +830,7 @@ function startGps(){P.um=null;P.gLow=0;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.page==='presensi'&&!IS&&(!P.pos||Date.now()-P.posT>30000)){P.gMsg='';gpsRun(true)}});
 function pUpd(){if(S.page!=='presensi'||!$('#pClock'))return;const t=P.today,st=S.st,w=wib(),nm=toMin(w.time.slice(0,5)),tol=st.ToleransiJam*60,jj=jamOf(S.user.jenisPTK),jm=toMin(jj.m),jp=toMin(jj.p);
   $('#pClock').textContent=w.time+' WIB';$('#pDate').textContent=HARIF[dow(w.date)]+', '+fd(w.date);
-  const r=t.rec||{};$('#pIn').innerHTML=r.masuk?esc(r.masuk)+' '+stChip(r.stMasuk):'-';$('#pOut').innerHTML=r.pulang?esc(r.pulang)+' '+stChip(r.stPulang):'-';
+  const r=t.rec||{};$('#pIn').innerHTML=r.masuk?esc(r.masuk)+' '+stChipM(r.stMasuk,r.telat):'-';$('#pOut').innerHTML=r.pulang?esc(r.pulang)+' '+stChipM(r.stPulang,r.awal):'-';
   const inR=P.pos&&P.dist<=+st.RadiusMeter;
   if(P.pos){const d=$('#pDist');d.className='chip '+(inR?'g':'r');d.textContent=Math.round(P.dist)+' m (maks '+st.RadiusMeter+' m)'+(P.pos.acc>100?' ±'+Math.round(P.pos.acc)+' m':'')}
   const inM=nm>=jm-tol&&nm<=jm+tol,inP=nm>=jp-tol&&nm<=jp+tol;let msg='',cls='note';
@@ -1069,7 +1070,7 @@ function rkDraw(){const rows=S.rows,f=S.rk,a=S.user.role==='Admin',c=k=>rows.fil
 A.rkEdit=t=>{const r=S.rows[+t.dataset.i];
   const m=modal('Koreksi Presensi',`<div class="kv"><span>Pegawai</span><b>${esc(r.nama)}</b></div><div class="kv"><span>Tanggal</span><b>${esc(fdh(r.tgl))}</b></div><br/><div class="fg">${fld('Status',`<select class="in" id="eSt">${opts(['Hadir',...IZ_TYPES,'Alpa'],r.st==='Belum'?'Hadir':r.st)}</select>`,'w')}<div class="w fg" id="eT">${fld('Jam Masuk',`<input class="in" type="time" id="eM" value="${esc(r.masuk)}"/>`)}${fld('Jam Pulang',`<input class="in" type="time" id="eP" value="${esc(r.pulang)}"/>`)}</div>${fld('Keterangan',`<input class="in" id="eK" value="${esc(r.ket)}"/>`,'w')}</div>`,`<button class="btn ghost" data-a="mclose">Batal</button><button class="btn" id="eGo">Simpan</button>`);
   const sw=()=>$('#eT',m).classList.toggle('hid',$('#eSt',m).value!=='Hadir');$('#eSt',m).onchange=sw;sw();
-  $('#eGo',m).onclick=async()=>{try{await api('saveRekap',{pid:r.pid,tgl:r.tgl,st:$('#eSt').value,masuk:$('#eM').value,pulang:$('#eP').value,ket:$('#eK').value.trim()});closeModal();toast('Koreksi disimpan');rkLoad()}catch(e){toast(e.message,'err')}}};
+  $('#eGo',m).onclick=async()=>{try{await api('saveRekap',{pid:r.pid,tgl:r.tgl,st:$('#eSt').value,masuk:$('#eM').value,pulang:$('#eP').value,ket:$('#eK').value});closeModal();toast('Koreksi disimpan');rkLoad()}catch(e){toast(e.message,'err')}}};
 function rkAoa(){const f=S.rk;if(f.tab==='sum')return[['No','NIP','Nama','Jenis PTK','Hadir','Tepat Waktu','Terlambat','Pulang Awal','Izin','Sakit','Dinas Luar','Alpa']].concat(summ(S.rows).map((o,i)=>[i+1,o.nip,o.nama,o.ptk,o.hadir,o.tepat,o.telat,o.awal,o.izin,o.sakit,o.dl,o.alpa]));
   return[['No','Tanggal','NIP','Nama','Jenis PTK','Masuk','Ket. Masuk','Menit Terlambat','Pulang','Ket. Pulang','Menit Pulang Awal','Status','Keterangan']].concat(S.rows.map((r,i)=>[i+1,r.tgl,r.nip,r.nama,r.ptk,r.masuk,r.stMasuk,r.telat||'',r.pulang,r.stPulang,r.awal||'',r.st==='Belum'?'Belum Presensi':r.st,rkKetTxt(r)]))}
 async function rkExport(){if(!S.rows||!S.rows.length)return toast('Tidak ada data untuk diexport','err');try{await needLib('xlsx')}catch(e){return toast('Library Excel gagal dimuat. Periksa koneksi internet Anda.','err')}const f=S.rk;const wb=XLSX.utils.book_new();const tab=f.tab;
@@ -1217,8 +1218,8 @@ function MOCK(a,p){const me=()=>{const u=MD.peg.find(x=>'mock-'+x.id===S.token);
     r.pulang=w.time.slice(0,5);r.stPulang=nm<jp?'Pulang Lebih Awal':'Tepat Waktu';r.awal=Math.max(0,jp-nm);return{msg:'Presensi pulang berhasil pukul '+r.pulang+' ('+r.stPulang+')',rec:r}}
   case 'rekap':{const u=me();let pg=u.admin?act().filter(x=>(!p.ptk||x.ptk===p.ptk)&&(!p.status||x.status===p.status)&&(!p.pid||x.id===p.pid)):[u];return{rows:mRows(p.from,p.to,pg)}}
   case 'saveRekap':{adm();const u=MD.peg.find(x=>x.id===p.pid);MD.pres=MD.pres.filter(x=>!(x.pid===p.pid&&x.tgl===p.tgl));MD.izin=MD.izin.filter(x=>!(x.pid===p.pid&&x.tgl===p.tgl));
-    if(p.st==='Hadir'){const jm=toMin(jamOf(u.ptk,st).m),jp=toMin(jamOf(u.ptk,st).p),m=p.masuk?toMin(p.masuk):null,q=p.pulang?toMin(p.pulang):null;MD.pres.push({id:'r'+p.tgl+u.id,tgl:p.tgl,pid:u.id,nip:u.nip,nama:u.nama,masuk:p.masuk||'',stMasuk:m==null?'':m>jm+telatTol()?'Terlambat':m>jm?'Toleransi':'Tepat Waktu',telat:m==null?0:m>jm+telatTol()?m-jm:0,pulang:p.pulang||'',stPulang:q==null?'':q<jp?'Pulang Lebih Awal':'Tepat Waktu',awal:q==null?0:Math.max(0,jp-q),ket:p.ket||'Koreksi admin'})}
-    else if(p.st!=='Alpa')MD.izin.push({id:'i'+p.tgl+u.id,tgl:p.tgl,pid:u.id,nip:u.nip,nama:u.nama,jenis:p.st,ket:p.ket,oleh:'Admin'});return true}
+    if(p.st==='Hadir'){const jm=toMin(jamOf(u.ptk,st).m),jp=toMin(jamOf(u.ptk,st).p),m=p.masuk?toMin(p.masuk):null,q=p.pulang?toMin(p.pulang):null;MD.pres.push({id:'r'+p.tgl+u.id,tgl:p.tgl,pid:u.id,nip:u.nip,nama:u.nama,masuk:p.masuk||'',stMasuk:m==null?'':m>jm+telatTol()?'Terlambat':m>jm?'Toleransi':'Tepat Waktu',telat:m==null?0:m>jm+telatTol()?m-jm:0,pulang:p.pulang||'',stPulang:q==null?'':q<jp?'Pulang Lebih Awal':'Tepat Waktu',awal:q==null?0:Math.max(0,jp-q),ket:(p.ket==null||p.ket==='')?'Koreksi admin':String(p.ket).trim()})}
+    else if(p.st!=='Alpa')MD.izin.push({id:'i'+p.tgl+u.id,tgl:p.tgl,pid:u.id,nip:u.nip,nama:u.nama,jenis:p.st,ket:String(p.ket||'').trim(),oleh:'Admin'});return true}
   case 'listIzin':{const u=me();return MD.izin.filter(x=>x.tgl>=p.from&&x.tgl<=p.to&&(u.admin?(!p.pid||x.pid===p.pid):x.pid===u.id)).sort((x,y)=>y.tgl.localeCompare(x.tgl))}
   case 'saveIzin':{const u=me(),pid=u.admin?p.pid:u.id,t=MD.peg.find(x=>x.id===pid);let n=0;for(let d=p.from;d<=p.to;d=addD(d,1)){if(!mWork(d))continue;MD.izin=MD.izin.filter(x=>!(x.pid===pid&&x.tgl===d));MD.pres=MD.pres.filter(x=>!(x.pid===pid&&x.tgl===d&&!u.admin&&false));MD.izin.push({id:'i'+d+pid,tgl:d,pid,nip:t.nip,nama:t.nama,jenis:p.jenis,ket:p.ket,lamp:p.lamp||'',lampTipe:p.lampTipe||'',oleh:u.admin?'Admin':'Pegawai'});n++}return{count:n}}
   case 'deleteIzin':{const u=me();const i=MD.izin.findIndex(x=>x.id===p.id&&(u.admin||x.pid===u.id));if(i<0)throw new Error('Data tidak ditemukan');MD.izin.splice(i,1);return true}
