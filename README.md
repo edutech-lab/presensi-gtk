@@ -21,7 +21,19 @@ presensi-gtk/
     └── Update_v28.sql          # pembaruan untuk database yang sudah terpasang (pengaturan Baca ID wajah)
 ```
 
-## Pembaruan versi ini: tampilan Pengaturan modern
+## Pembaruan versi ini: selfie dengan hitung mundur dan konfirmasi
+
+Berlaku saat admin menonaktifkan **Baca ID wajah** (mode selfie). Mode Aktif tidak berubah. Tidak ada perubahan database.
+
+- **Sebelumnya:** foto diambil otomatis sekitar 2 detik setelah kamera hidup tanpa memeriksa ada wajah atau tidak, lalu presensi tersimpan otomatis 3 detik kemudian kecuali pegawai sempat menekan Ulangi foto. Pegawai yang belum menghadap kamera bisa tersimpan dengan foto langit-langit atau lantai.
+- **Sekarang:** kamera tetap tampil dengan hitung mundur 3 detik (3, 2, 1) supaya pegawai sempat menghadap kamera, lalu foto diambil dan ditampilkan. Presensi **hanya tersimpan setelah pegawai menekan Simpan presensi**. Tombol **Ulangi foto** mengulang hitung mundur. Foto dibiarkan tanpa ditekan tidak akan tersimpan.
+- Lokasi (radius), jam presensi, hari kerja, dan izin tetap diperiksa server. Foto selfie wajib berhasil tersimpan; bila gagal diunggah, presensi ditolak dan pegawai bisa mengulang.
+- Teks petunjuk di halaman Presensi, kartu Ketentuan Presensi, dan penjelasan Nonaktif di Pengaturan sudah disesuaikan.
+- `sw.js` naik ke `gtk-shell-v18`.
+
+**Yang perlu dilakukan:** unggah ulang `index.html`, `sw.js`, dan `README.md`. Bila alur lama masih muncul di HP, tutup dan buka ulang aplikasi sekali.
+
+## Pembaruan sebelumnya: tampilan Pengaturan modern
 
 Hanya tampilan halaman **Pengaturan** (`index.html`) yang berubah. Tidak ada perubahan database, jadi tidak ada SQL baru yang perlu dijalankan.
 
@@ -32,7 +44,7 @@ Hanya tampilan halaman **Pengaturan** (`index.html`) yang berubah. Tidak ada per
 
 **Yang perlu dilakukan:** unggah ulang `index.html` dan `sw.js` (atau seluruh isi proyek). Bila tampilan lama masih muncul, tutup dan buka ulang aplikasi sekali.
 
-## Pembaruan sebelumnya: suara rekaman dan pengaturan Baca ID wajah
+## Pembaruan sebelumnya: suara rekaman dan pengaturan Baca ID wajah (alur selfie di bagian ini sudah digantikan pembaruan di atas)
 
 **Suara presensi.** Setelah presensi berhasil, aplikasi memutar rekaman di `assets/suara/`:
 
@@ -47,7 +59,7 @@ Presensi yang gagal tetap memakai nada dan suara bawaan perangkat, karena tidak 
 **Pengaturan Baca ID wajah** (admin: Pengaturan > Verifikasi Wajah Saat Presensi).
 
 - **Aktif (bawaan, sama seperti sebelumnya):** presensi mencocokkan wajah dengan data wajah yang sudah didaftarkan pegawai.
-- **Nonaktif:** pegawai tidak perlu mendaftarkan wajah. Kamera mengambil selfie otomatis, foto tampil 3 detik (ada tombol Ulangi foto), lalu presensi tersimpan. Model pengenalan wajah tidak diunduh, jadi lebih ringan di HP berkamera kurang jelas.
+- **Nonaktif:** pegawai tidak perlu mendaftarkan wajah. Kamera menghitung mundur 3 detik lalu mengambil selfie; presensi tersimpan setelah pegawai menekan Simpan presensi (ada tombol Ulangi foto). Model pengenalan wajah tidak diunduh, jadi lebih ringan di HP berkamera kurang jelas.
 - Di kedua mode, lokasi (radius), jam presensi, hari kerja, dan izin tetap diperiksa server. Di mode nonaktif, foto selfie wajib berhasil tersimpan; bila gagal diunggah, presensi ditolak.
 - Mode nonaktif tidak bisa membedakan orang yang berfoto. Foto selfie tersimpan di Supabase Storage (bucket `gtk-foto`) sebagai bukti bila perlu diperiksa.
 - Perubahan pengaturan berlaku pada pegawai saat halaman Presensi dibuka berikutnya.

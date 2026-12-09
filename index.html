@@ -166,6 +166,10 @@ body{overflow:hidden!important}
 #gtk .nfo .nfp{width:70%;max-width:260px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
 #gtk .nfo .nfp i{display:block;height:100%;background:#22c55e;animation:nfp 3s linear forwards}
 @keyframes nfp{from{width:0}to{width:100%}}
+#gtk .nfo.cd{background:transparent;pointer-events:none}
+#gtk .nfo .nfk{font-size:46px;line-height:1;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+#gtk .nfo .nfb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+
 #gtk .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;z-index:3;pointer-events:none}
 #gtk .hud b{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 13px;border-radius:999px;background:rgba(0,12,50,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;line-height:1.3}
 #gtk .hud i{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
@@ -838,7 +842,7 @@ PAGES.dash=async()=>{const d=await api('dashboard'),adm=S.user.role==='Admin',st
     <div class="card nm cact"><div class="ch"><h3>${ic('clock')} Aktivitas Terbaru</h3></div>${d.recent.length?d.recent.map(r=>`<div class="act"><i style="background:${r.aksi==='masuk'?'#1a6fe8':'#f59e0b'}">${ic(r.aksi==='masuk'?'check':'logout',16)}</i><div><b>Presensi ${r.aksi}</b><small>${esc(r.nama)} · ${esc(fd(r.tgl))}</small></div><time>${esc(r.jam)}</time></div>`).join(''):'<div class="empty">Belum ada aktivitas</div>'}</div></div>
     <div class="g2">${adm?`<div class="card nm"><div class="ch"><h3>${ic('users')} Kehadiran per Jenis PTK (hari ini)</h3></div>${d.ptk.map(p=>{const pc=p.t?Math.round(p.h*100/p.t):0;return `<div class="pg"><div><span>${p.l}</span><span>${p.h}/${p.t} (${pc}%)</span></div><p><i style="width:${pc}%"></i></p></div>`}).join('')}</div>`
     :prof('cprof1')}
-    <div class="card nm"><div class="ch"><h3>${ic('clock')} Ketentuan Presensi</h3></div>${ketJam}<div class="kv"><span>Radius lokasi</span><b>${esc(st.RadiusMeter)} meter</b></div><div class="kv"><span>Verifikasi presensi</span><b>${useFace()?'ID wajah':'Selfie 3 detik'}</b></div></div></div>`);
+    <div class="card nm"><div class="ch"><h3>${ic('clock')} Ketentuan Presensi</h3></div>${ketJam}<div class="kv"><span>Radius lokasi</span><b>${esc(st.RadiusMeter)} meter</b></div><div class="kv"><span>Verifikasi presensi</span><b>${useFace()?'ID wajah':'Selfie + konfirmasi'}</b></div></div></div>`);
   mkChart('#cBar',{type:'bar',data:{labels:d.week.labels,datasets:[{label:'Tepat Waktu',data:d.week.tepat,backgroundColor:'#22c55e',borderRadius:4,stack:'a'},{label:'Terlambat',data:d.week.telat,backgroundColor:'#ef4444',borderRadius:4,stack:'a'},{label:'Izin/Sakit/DL',data:d.week.izin,backgroundColor:'#8b5cf6',borderRadius:4,stack:'a'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
   mkChart('#cPie',{type:'doughnut',data:{labels:pieL,datasets:[{data:tot?d.pie:[1],backgroundColor:tot?cols:['#e2e8f0'],borderWidth:0}]},options:{cutout:'68%',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:!!tot}}},plugins:[{id:'ct',afterDraw(c){const x=c.ctx,a=c.chartArea,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#0f1d3a';x.font="800 22px 'Plus Jakarta Sans'";x.fillText(tot,cx,cy+5);x.fillStyle='#64748b';x.font="600 10px 'Plus Jakarta Sans'";x.fillText(adm?'Pegawai':'Hari',cx,cy+20);x.restore()}}]})};
 
@@ -901,7 +905,7 @@ function pUpd(){if(S.page!=='presensi'||!$('#pClock'))return;const t=P.today,st=
   else if(r.masuk&&r.pulang){msg='Presensi hari ini sudah lengkap. Terima kasih!';cls='note g'}
   else if(!r.masuk&&!inM){msg='Presensi masuk dibuka pukul '+hm(jm-tol)+' - '+hm(jm+tol)+' WIB.'}
   else if(r.masuk&&!r.pulang&&!inP){msg='Presensi pulang dibuka pukul '+hm(jp-tol)+' - '+hm(jp+tol)+' WIB.'}
-  else{msg=useFace()?'Lokasi sesuai. Hadapkan wajah ke kamera, presensi tersimpan otomatis.':'Lokasi sesuai. Hadapkan wajah ke kamera untuk selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis.';cls='note g'}
+  else{msg=useFace()?'Lokasi sesuai. Hadapkan wajah ke kamera, presensi tersimpan otomatis.':'Lokasi sesuai. Hadapkan wajah ke kamera. Setelah hitung mundur 3 detik foto diambil, lalu tekan Simpan presensi.';cls='note g'}
   if(P.err&&Date.now()<P.errT){msg=P.err;cls='note r'}
   const n=$('#pNote');if(!P.busy){n.className=cls;n.textContent=msg}
   const ok=t.workday&&!t.izin&&(S.user.face||!useFace())&&inR&&!P.busy;
@@ -916,30 +920,38 @@ function autoTry(){if(P.busy||P.autoOk||!P.auto||document.hidden||Date.now()<P.a
   if(!useFace()){nfBegin();return}
   if(!IS&&(!P.stream||!P.buf||P.buf.length<2))return;doPres(P.auto,true)}
 /* ===== PRESENSI TANPA BACA ID WAJAH (pengaturan admin "Baca ID wajah" nonaktif) =====
-   Selfie diambil otomatis, ditampilkan 3 detik (bisa diulang), lalu presensi tersimpan tanpa pencocokan wajah.
+   Hitung mundur 3 detik, selfie diambil, lalu presensi tersimpan setelah pegawai menekan Simpan presensi (foto bisa diulang). Tanpa pencocokan wajah.
    Lokasi, jam, dan izin tetap diperiksa server; foto selfie wajib tersimpan sebagai bukti. */
 const useFace=()=>!(S.st&&S.st.BacaWajah==='0');
 function nfLoop(tok){clearTimeout(P.det);
   const run=()=>{if(tok!==P.camTok||!P.stream||S.page!=='presensi')return;
-    if(!P.busy&&!P.nf&&P.auto&&!P.autoOk)hud({k:'wait',msg:'Hadapkan wajah ke kamera. Selfie diambil otomatis'});
+    if(!P.busy&&!P.nf&&P.auto&&!P.autoOk)hud({k:'wait',msg:'Hadapkan wajah ke kamera. Foto diambil setelah hitung mundur'});
     autoTry();P.det=setTimeout(run,200)};
   run()}
 function nfBegin(){if(P.nf||P.busy)return;const v=$('#vid');
   if(Date.now()-(P.nfT0||0)<(P.stream?2000:1200))return;
   if(!IS||P.stream){if(!P.stream||!v||!v.videoWidth||v.paused||lumOf(v)<30)return}
-  P.nf={type:P.auto,shot:snap(),end:Date.now()+3000,save:false};nfShow()}
-function nfShow(){const c=$('#cam');if(!c||!P.nf)return;nfHide();
-  const d=document.createElement('div');d.className='nfo';d.id='nfo';
-  d.innerHTML='<img alt="Selfie presensi" src="'+P.nf.shot+'"/><div class="nfn" id="nfN">3</div><div class="nfc"><span id="nfT"></span><div class="nfp" id="nfP"><i></i></div><button class="btn ghost" id="nfRe" type="button">'+ic('refresh',14)+' Ulangi foto</button></div>';
-  c.appendChild(d);hud({ok:true,msg:'Selfie diambil'});
-  $('#nfRe').onclick=()=>{nfCancel();P.nfT0=Date.now()};
+  P.nf={type:P.auto,stage:'cd',shot:'',end:Date.now()+3000,save:false};nfShow()}
+/* Tahap 'cd': kamera tetap tampil dan hitung mundur 3 detik agar pegawai sempat menghadap kamera.
+   Tahap 'ok': foto diambil dan ditampilkan; presensi HANYA tersimpan setelah pegawai menekan Simpan presensi (atau Ulangi foto). */
+function nfShow(){const c=$('#cam'),o=P.nf;if(!c||!o)return;nfHide();
+  const d=document.createElement('div'),ok=o.stage==='ok';d.id='nfo';d.className='nfo'+(ok?'':' cd');
+  d.innerHTML=ok?'<img alt="Selfie presensi" src="'+o.shot+'"/><div class="nfc"><span id="nfT">Periksa foto. Pastikan wajah terlihat jelas</span><div class="nfb"><button class="btn green" id="nfOk" type="button">'+ic('check',16)+' Simpan presensi '+o.type+'</button><button class="btn ghost" id="nfRe" type="button">'+ic('refresh',14)+' Ulangi foto</button></div></div>'
+    :'<div class="nfc"><b class="nfk" id="nfN">3</b><span id="nfT"></span><div class="nfp"><i></i></div></div>';
+  c.appendChild(d);
+  if(ok){hud({ok:true,msg:'Selfie diambil'});$('#nfRe').onclick=()=>{nfCancel();P.nfT0=Date.now()-1000};$('#nfOk').onclick=nfSave}
+  else hud({k:'wait',msg:'Hadapkan wajah ke kamera'});
   P.nfIv=setInterval(nfStep,150);nfStep()}
-function nfStep(){const o=P.nf;if(!o||o.save)return;const s=Math.ceil((o.end-Date.now())/1000);
-  if(s>0){const a=$('#nfN'),b=$('#nfT');if(a)a.textContent=s;if(b)b.textContent='Presensi '+o.type+' tersimpan dalam '+s+' detik';return}
-  clearInterval(P.nfIv);P.nfIv=null;
-  if(P.busy||P.autoOk||P.auto!==o.type||document.hidden){nfCancel();return}
-  o.save=true;const a=$('#nfN'),b=$('#nfT'),r=$('#nfRe'),q=$('#nfP');if(a)a.classList.add('hid');if(r)r.classList.add('hid');if(q)q.classList.add('hid');if(b)b.textContent='Menyimpan presensi '+o.type+'...';
+function nfSave(){const o=P.nf;if(!o||o.stage!=='ok'||o.save||P.busy)return;o.save=true;
+  const b=document.querySelector('#nfo .nfb'),t=$('#nfT');if(b)b.classList.add('hid');if(t)t.textContent='Menyimpan presensi '+o.type+'...';
   doPres(o.type,true,o.shot)}
+function nfStep(){const o=P.nf;if(!o||o.save)return;
+  if(P.busy||P.autoOk||P.auto!==o.type||document.hidden){nfCancel();return}
+  if(o.stage==='ok')return;
+  const s=Math.ceil((o.end-Date.now())/1000);
+  if(s>0){const a=$('#nfN'),t=$('#nfT');if(a)a.textContent=s;if(t)t.textContent='Foto diambil dalam '+s+' detik. Hadapkan wajah ke kamera';return}
+  const v=$('#vid');if((!IS||P.stream)&&(!P.stream||!v||!v.videoWidth||v.paused||lumOf(v)<30)){o.end=Date.now()+1000;return}
+  o.shot=snap();o.stage='ok';nfShow()}
 function nfHide(){clearInterval(P.nfIv);P.nfIv=null;const d=document.getElementById('nfo');if(d)d.remove()}
 function nfCancel(){P.nf=null;nfHide()}
 /* ===== KAMERA OTOMATIS & PEMINDAI WAJAH ===== */
@@ -1239,7 +1251,7 @@ PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
     <div class="card nm sc"><div class="sb">${sh('camera','Verifikasi Wajah','Cara pegawai membuktikan kehadiran saat presensi')}
       <label class="sr hero"><span class="sx"><b>Baca ID wajah saat presensi</b><small id="bwT">${bw?'Aktif: wajah dicocokkan dengan data terdaftar':'Nonaktif: pegawai cukup selfie'}</small></span><span class="sw"><input type="checkbox" role="switch" id="sBW" ${bw?'checked':''}/><i></i></span></label>
       <div class="vm ${bw?'on':''}" id="vmA"><div class="vt"><i class="vd"></i><b>Aktif</b><span class="vu">Dipakai sekarang</span></div><p>Presensi mencocokkan wajah dengan data wajah yang terdaftar.</p><p>Pegawai wajib mendaftarkan wajah lebih dulu.</p></div>
-      <div class="vm ${bw?'':'on'}" id="vmN"><div class="vt"><i class="vd"></i><b>Nonaktif</b><span class="vu">Dipakai sekarang</span></div><p>Pegawai cukup selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis tanpa pencocokan ID wajah, jadi lebih mudah untuk kamera HP yang kurang jelas.</p><p>Foto selfie tetap tersimpan sebagai bukti.</p></div>
+      <div class="vm ${bw?'':'on'}" id="vmN"><div class="vt"><i class="vd"></i><b>Nonaktif</b><span class="vu">Dipakai sekarang</span></div><p>Pegawai cukup selfie, tanpa pencocokan ID wajah. Kamera menghitung mundur 3 detik lalu mengambil foto.</p><p>Pegawai memeriksa foto, lalu menekan Simpan presensi atau Ulangi foto.</p><p>Lebih mudah untuk kamera HP yang kurang jelas. Foto selfie tetap tersimpan sebagai bukti.</p></div>
       <p class="sn">Di kedua mode, lokasi, jam presensi, dan izin tetap diperiksa.</p></div>
       <div class="sf"><button class="btn" id="sv4">Simpan Verifikasi</button></div></div>
     <div class="card nm sc full"><div class="sb">${sh('clock','Jam Kerja &amp; Hari Kerja','Jadwal presensi, toleransi, dan hari libur')}
