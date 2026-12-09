@@ -207,6 +207,58 @@ body{overflow:hidden!important}
 #gtk .foot{padding:10px 14px;font-size:11px}#gtk .foot .fc,#gtk .foot .fr{display:none}
 }
 @media(max-width:640px){#gtk .stats{grid-template-columns:1fr 1fr}#gtk .stats .stat:last-child{grid-column:1/-1}#gtk .g3{grid-template-columns:1fr}#gtk .fg{grid-template-columns:1fr}#gtk .dn{flex-direction:column;align-items:stretch}#gtk .dn .chh{margin:auto}}
+/* PENGATURAN */
+#gtk .stg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
+#gtk .stg .full{grid-column:1/-1}
+#gtk .sc{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#gtk .sb{flex:1;min-width:0;padding:18px}
+#gtk .sf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #edf2fa;background:#f8fbff}
+#gtk .sh{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+#gtk .sh i{width:38px;height:38px;border-radius:11px;background:#e3eeff;color:#1a4fa8;display:grid;place-items:center;flex:none}
+#gtk .sh h3{font-size:15px;font-weight:800;color:#0b2a6b;line-height:1.25}
+#gtk .sh p{font-size:12.5px;color:#64748b;line-height:1.35;margin-top:1px}
+#gtk .sl{font-size:12px;font-weight:700;color:#475a7a;margin:0 0 8px}
+#gtk .sn{font-size:12.5px;color:#64748b;line-height:1.5;margin:10px 0 0}
+#gtk .sr{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid #e0e9f7;border-radius:14px;background:#f8fbff;cursor:pointer;min-height:56px;margin-bottom:10px;transition:border-color .15s}
+#gtk .sr:hover{border-color:#b4c9ee}
+#gtk .sr.hero{background:#fff;border-width:1.5px;padding:14px 16px}
+#gtk .sx{flex:1;min-width:0}
+#gtk .sx b{display:block;font-size:13.5px;line-height:1.3;color:#0f1d3a}
+#gtk .sx small{display:block;font-size:12.5px;line-height:1.4;color:#64748b;margin-top:1px}
+#gtk .sw{position:relative;flex:none;width:48px;height:28px}
+#gtk .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#gtk .sw i{position:absolute;inset:0;border-radius:99px;background:#c3cfe3;transition:background .2s,box-shadow .2s}
+#gtk .sw i:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,29,58,.35);transition:transform .2s}
+#gtk .sw input:checked+i{background:#1a6fe8}
+#gtk .sw input:checked+i:after{transform:translateX(20px)}
+#gtk .sw input:focus-visible+i{box-shadow:0 0 0 3px rgba(26,111,232,.35)}
+#gtk .vm{border:1px solid #e0e9f7;border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+#gtk .vm.on{border-color:#1a6fe8;background:#f2f7ff}
+#gtk .vt{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+#gtk .vt b{font-size:13.5px;color:#0f1d3a}
+#gtk .vd{width:9px;height:9px;border-radius:50%;background:#c3cfe3;flex:none}
+#gtk .vm.on .vd{background:#1a6fe8;box-shadow:0 0 0 4px rgba(26,111,232,.18)}
+#gtk .vu{display:none;margin-left:auto;font-size:11.5px;font-weight:700;color:#1a4fa8;background:#dbeafe;border-radius:99px;padding:1px 10px;white-space:nowrap}
+#gtk .vm.on .vu{display:inline-block}
+#gtk .vm p{font-size:12.5px;line-height:1.5;color:#475a7a}
+#gtk .vm p+p{margin-top:4px}
+#gtk .stj{display:grid;grid-template-columns:1.25fr 1fr;gap:0 28px}
+#gtk .stj>div,#gtk .stl>div{min-width:0}
+#gtk .stj>div+div{border-left:1px solid #edf2fa;padding-left:28px}
+#gtk .pls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#gtk .pl{position:relative}
+#gtk .pl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#gtk .pl span{display:block;padding:8px 15px;min-height:40px;line-height:22px;border:1px solid #cdd9ee;border-radius:99px;background:#fff;font-weight:700;font-size:13px;color:#475a7a;transition:background .15s,color .15s,border-color .15s}
+#gtk .pl input:checked+span{background:#1a6fe8;border-color:#1a6fe8;color:#fff}
+#gtk .pl input:focus-visible+span{box-shadow:0 0 0 3px rgba(26,111,232,.35)}
+#gtk .stl{display:grid;grid-template-columns:1.6fr 1fr;gap:0 24px}
+#gtk .srch{display:flex;gap:8px;margin-bottom:10px}
+#gtk .srch .in{flex:1;min-width:0}
+#gtk .stl .map.lg3{height:360px}
+@media(prefers-reduced-motion:reduce){#gtk .sw i,#gtk .sw i:after,#gtk .pl span,#gtk .sr{transition:none}}
+@media(max-width:900px){#gtk .stg{grid-template-columns:1fr}#gtk .stj,#gtk .stl{grid-template-columns:1fr}#gtk .stj>div+div{border-left:0;padding-left:0;border-top:1px solid #edf2fa;padding-top:18px;margin-top:18px}#gtk .stl .map.lg3{height:300px}#gtk .sb{padding:16px}#gtk .sf{padding:12px 16px}}
+@media(max-width:640px){#gtk .stj table{table-layout:fixed}#gtk .stj table .in{min-width:0!important;width:100%;padding:8px 4px 8px 8px;font-size:12.5px}#gtk .stj table .in::-webkit-calendar-picker-indicator{display:none}#gtk .stj td,#gtk .stj th{padding:8px 5px}#gtk .stj th{font-size:10.5px}#gtk .stj td.nw{white-space:normal;line-height:1.3;overflow-wrap:anywhere}#gtk .stj th:first-child,#gtk .stj td:first-child{width:32%}}
+@media(max-width:640px){#gtk .sf .btn{width:100%}#gtk .pl span{padding:10px 15px;min-height:44px}#gtk .srch{flex-wrap:wrap}#gtk .srch .in{flex-basis:100%}#gtk .srch .btn:last-child{flex:1}}
 /* PRINT */
 #print-area{display:none}
 @media print{body>*:not(#print-area){display:none!important}#print-area{display:block!important;position:static;color:#000;font:11px/1.4 Arial,sans-serif;background:#fff}
@@ -1177,21 +1229,37 @@ A.lbDel=async t=>{if(await ask('Hapus hari libur ini?')){try{await api('deleteLi
 
 /* ================= PENGATURAN ================= */
 PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
-  if(a){const hk=s.HariKerja.split(',');
-    h+=`<div class="g2"><div class="card nm"><div class="ch"><h3>${ic('home')} Profil Sekolah</h3></div>${fld('Nama Sekolah',`<input class="in" id="sNama" value="${esc(s.NamaSekolah)}"/>`)}${fld('Alamat',`<input class="in" id="sAl" value="${esc(s.Alamat)}"/>`)}${fld('URL Logo',`<input class="in" id="sLogo" value="${esc(s.LogoURL)}"/>`)}
-    <div class="fg">${fld('Tahun Ajaran',`<input class="in" id="sTa" value="${esc(s.TahunAjaran)}"/>`)}${fld('Semester',`<input class="in" id="sSm" value="${esc(s.Semester)}"/>`)}${fld('Kota (tanda tangan)',`<input class="in" id="sKota" value="${esc(s.Kota)}"/>`)}${fld('Nama Kepala Sekolah',`<input class="in" id="sKs" value="${esc(s.KepalaSekolah)}"/>`)}${fld('NIP Kepala Sekolah',`<input class="in" id="sNk" value="${esc(s.NIPKepsek)}"/>`,'w')}</div><button class="btn" id="sv1">Simpan Profil</button></div>
-    <div class="card nm"><div class="ch"><h3>${ic('clock')} Jam Kerja &amp; Hari Kerja</h3></div><div class="f"><span>Jam Masuk &amp; Pulang per Jenis PTK</span><div class="tw" style="max-height:none"><table><thead><tr><th>Jenis PTK</th><th>Jam Masuk</th><th>Jam Pulang</th></tr></thead><tbody>${PTK.map(p=>{const j=jamOf(p);return `<tr><td class="nw"><b>${esc(p)}</b></td><td><input class="in jmI" type="time" style="min-width:110px" value="${esc(j.m)}"/></td><td><input class="in jpI" type="time" style="min-width:110px" value="${esc(j.p)}"/></td></tr>`}).join('')}</tbody></table></div></div><div class="fg">${fld('Batas absen sebelum/sesudah (jam)',`<input class="in" type="number" min="0" max="6" id="sTol" value="${esc(s.ToleransiJam)}"/>`,'w')}${fld('Toleransi terlambat (menit)',`<input class="in" type="number" min="0" max="60" step="1" id="sTT" value="${esc(s.ToleransiTerlambat!=null&&s.ToleransiTerlambat!==''?s.ToleransiTerlambat:10)}"/>`,'w')}</div><div class="note" style="margin-top:8px">Presensi masuk setelah jam masuk sampai batas toleransi berstatus &quot;Toleransi&quot; dan tidak dihitung terlambat. Contoh: jam masuk 07.00 dan toleransi 10 menit, presensi 07.05 atau 07.10 berstatus Toleransi; mulai 07.11 berstatus Terlambat. Isi 0 untuk tanpa toleransi.</div>
-    <div class="f"><span>Hari Kerja</span><div class="tb">${[1,2,3,4,5,6,0].map(d=>`<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="hk" value="${d}" ${hk.includes(String(d))?'checked':''}/>${HARIF[d]}</label>`).join('')}</div></div>
-    <div class="f"><span>Libur Otomatis (SKB 3 Menteri)</span><div class="tb"><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="sLN" ${s.LiburNasional!=='0'?'checked':''}/>Ikuti libur nasional</label><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="sCB" ${s.CutiBersama!=='0'?'checked':''}/>Ikuti cuti bersama</label></div></div><div class="note" style="margin-bottom:10px">Hari yang dicentang tidak dihitung hari kerja: presensi ditutup dan rekap tidak menghitung Alpa. Hapus centang cuti bersama bila sekolah tetap masuk pada hari cuti bersama. Perubahan berlaku juga pada rekap tanggal yang sudah lewat.</div>
-    <p style="font-size:12px;color:#64748b;margin-bottom:10px">Jam kerja dapat berbeda untuk tiap Jenis PTK. Absen masuk dibuka (jam masuk &minus; batas) sampai (jam masuk + batas); begitu pula absen pulang. Hijau = tepat waktu, merah = terlambat / pulang lebih awal.</p><button class="btn" id="sv2">Simpan Jam Kerja</button></div></div>
-    <div class="card"><div class="ch"><h3>${ic('camera')} Verifikasi Wajah Saat Presensi</h3></div>
-    <label style="display:flex;gap:9px;align-items:flex-start;font-weight:700"><input type="checkbox" id="sBW" style="margin-top:3px" ${s.BacaWajah!=='0'?'checked':''}/><span>Baca ID wajah saat presensi</span></label>
-    <div class="note" style="margin:10px 0"><b>Aktif:</b> presensi mencocokkan wajah dengan data wajah yang terdaftar, sehingga pegawai wajib mendaftarkan wajah lebih dulu. <b>Nonaktif:</b> pegawai cukup selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis tanpa pencocokan ID wajah, jadi lebih mudah untuk kamera HP yang kurang jelas. Lokasi, jam presensi, dan izin tetap diperiksa, dan foto selfie tetap tersimpan sebagai bukti.</div>
-    <button class="btn" id="sv4">Simpan Verifikasi</button></div>
-    <div class="card"><div class="ch"><h3>${ic('pin')} Lokasi Presensi</h3><div class="tb"><input class="in" id="mQ" placeholder="Cari tempat / alamat"/><button class="btn ghost" id="mSr">${ic('search',16)}</button><button class="btn ghost" id="mMe">${ic('pin',16)} Lokasi saya</button></div></div><div class="map lg3" id="pick"></div>
-    <div class="fg" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr">${fld('Latitude',`<input class="in" id="sLa" value="${esc(s.Latitude)}"/>`)}${fld('Longitude',`<input class="in" id="sLn" value="${esc(s.Longitude)}"/>`)}${fld('Radius maksimal (meter)',`<input class="in" type="number" min="10" id="sRad" value="${esc(s.RadiusMeter)}"/>`)}</div><p style="font-size:12px;color:#64748b;margin-bottom:10px">Klik peta atau geser pin merah untuk menentukan titik lokasi sekolah.</p><button class="btn" id="sv3">Simpan Lokasi</button></div>`}
-  else h+=`<div class="card"><div class="ch"><h3>${ic('user')} Profil</h3></div><div class="kv"><span>Nama</span><b>${esc(S.user.nama)}</b></div><div class="kv"><span>NIP</span><b>${esc(S.user.nip)||'-'}</b></div><div class="kv"><span>Jenis PTK</span><b>${esc(S.user.jenisPTK)}</b></div><div class="kv"><span>Status</span><b>${esc(S.user.status)}</b></div><div class="kv"><span>Username</span><b>${esc(S.user.username)}</b></div></div>`;
-  h+=`<div class="card nm" style="max-width:520px"><div class="ch"><h3>${ic('shield')} Ganti Password</h3></div>${fld('Password Lama',`<input class="in" type="password" id="pO" autocomplete="current-password"/>`)}${fld('Password Baru (min. 4 karakter)',`<input class="in" type="password" id="pN" autocomplete="new-password"/>`)}${fld('Ulangi Password Baru',`<input class="in" type="password" id="pR" autocomplete="new-password"/>`)}<button class="btn" id="svP">Ganti Password</button></div>`;
+  const sh=(i,t,d)=>`<div class="sh"><i>${ic(i,18)}</i><div><h3>${t}</h3><p>${d}</p></div></div>`;
+  const sr=(id,t,d,on)=>`<label class="sr"><span class="sx"><b>${t}</b><small>${d}</small></span><span class="sw"><input type="checkbox" role="switch" id="${id}" ${on?'checked':''}/><i></i></span></label>`;
+  if(a){const hk=s.HariKerja.split(','),bw=s.BacaWajah!=='0';
+    h+=`<div class="stg">
+    <div class="card nm sc"><div class="sb">${sh('home','Profil Sekolah','Identitas sekolah dan data penandatangan rekap')}${fld('Nama Sekolah',`<input class="in" id="sNama" value="${esc(s.NamaSekolah)}"/>`)}${fld('Alamat',`<input class="in" id="sAl" value="${esc(s.Alamat)}"/>`)}${fld('URL Logo',`<input class="in" id="sLogo" value="${esc(s.LogoURL)}"/>`)}
+      <div class="fg">${fld('Tahun Ajaran',`<input class="in" id="sTa" value="${esc(s.TahunAjaran)}"/>`)}${fld('Semester',`<input class="in" id="sSm" value="${esc(s.Semester)}"/>`)}${fld('Kota (tanda tangan)',`<input class="in" id="sKota" value="${esc(s.Kota)}"/>`)}${fld('Nama Kepala Sekolah',`<input class="in" id="sKs" value="${esc(s.KepalaSekolah)}"/>`)}${fld('NIP Kepala Sekolah',`<input class="in" id="sNk" value="${esc(s.NIPKepsek)}"/>`,'w')}</div></div>
+      <div class="sf"><button class="btn" id="sv1">Simpan Profil</button></div></div>
+    <div class="card nm sc"><div class="sb">${sh('camera','Verifikasi Wajah','Cara pegawai membuktikan kehadiran saat presensi')}
+      <label class="sr hero"><span class="sx"><b>Baca ID wajah saat presensi</b><small id="bwT">${bw?'Aktif: wajah dicocokkan dengan data terdaftar':'Nonaktif: pegawai cukup selfie'}</small></span><span class="sw"><input type="checkbox" role="switch" id="sBW" ${bw?'checked':''}/><i></i></span></label>
+      <div class="vm ${bw?'on':''}" id="vmA"><div class="vt"><i class="vd"></i><b>Aktif</b><span class="vu">Dipakai sekarang</span></div><p>Presensi mencocokkan wajah dengan data wajah yang terdaftar.</p><p>Pegawai wajib mendaftarkan wajah lebih dulu.</p></div>
+      <div class="vm ${bw?'':'on'}" id="vmN"><div class="vt"><i class="vd"></i><b>Nonaktif</b><span class="vu">Dipakai sekarang</span></div><p>Pegawai cukup selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis tanpa pencocokan ID wajah, jadi lebih mudah untuk kamera HP yang kurang jelas.</p><p>Foto selfie tetap tersimpan sebagai bukti.</p></div>
+      <p class="sn">Di kedua mode, lokasi, jam presensi, dan izin tetap diperiksa.</p></div>
+      <div class="sf"><button class="btn" id="sv4">Simpan Verifikasi</button></div></div>
+    <div class="card nm sc full"><div class="sb">${sh('clock','Jam Kerja &amp; Hari Kerja','Jadwal presensi, toleransi, dan hari libur')}
+      <div class="stj"><div>
+        <p class="sl">Jam Masuk &amp; Pulang per Jenis PTK</p><div class="tw" style="max-height:none"><table><thead><tr><th>Jenis PTK</th><th>Jam Masuk</th><th>Jam Pulang</th></tr></thead><tbody>${PTK.map(p=>{const j=jamOf(p);return `<tr><td class="nw"><b>${esc(p)}</b></td><td><input class="in jmI" type="time" style="min-width:110px" value="${esc(j.m)}"/></td><td><input class="in jpI" type="time" style="min-width:110px" value="${esc(j.p)}"/></td></tr>`}).join('')}</tbody></table></div>
+        <p class="sn">Jam kerja dapat berbeda untuk tiap Jenis PTK. Absen masuk dibuka (jam masuk &minus; batas) sampai (jam masuk + batas); begitu pula absen pulang. Hijau = tepat waktu, merah = terlambat / pulang lebih awal.</p>
+        <div class="fg" style="margin-top:16px">${fld('Batas absen sebelum/sesudah (jam)',`<input class="in" type="number" min="0" max="6" id="sTol" value="${esc(s.ToleransiJam)}"/>`)}${fld('Toleransi terlambat (menit)',`<input class="in" type="number" min="0" max="60" step="1" id="sTT" value="${esc(s.ToleransiTerlambat!=null&&s.ToleransiTerlambat!==''?s.ToleransiTerlambat:10)}"/>`)}</div>
+        <div class="note" style="margin-top:0">Presensi masuk setelah jam masuk sampai batas toleransi berstatus &quot;Toleransi&quot; dan tidak dihitung terlambat. Contoh: jam masuk 07.00 dan toleransi 10 menit, presensi 07.05 atau 07.10 berstatus Toleransi; mulai 07.11 berstatus Terlambat. Isi 0 untuk tanpa toleransi.</div>
+      </div><div>
+        <p class="sl">Hari Kerja</p><div class="pls">${[1,2,3,4,5,6,0].map(d=>`<label class="pl"><input type="checkbox" class="hk" value="${d}" ${hk.includes(String(d))?'checked':''}/><span>${HARIF[d]}</span></label>`).join('')}</div>
+        <p class="sl">Libur Otomatis (SKB 3 Menteri)</p>${sr('sLN','Ikuti libur nasional','Libur nasional tidak dihitung hari kerja',s.LiburNasional!=='0')}${sr('sCB','Ikuti cuti bersama','Cuti bersama tidak dihitung hari kerja',s.CutiBersama!=='0')}
+        <div class="note" style="margin-top:0">Hari yang dicentang tidak dihitung hari kerja: presensi ditutup dan rekap tidak menghitung Alpa. Hapus centang cuti bersama bila sekolah tetap masuk pada hari cuti bersama. Perubahan berlaku juga pada rekap tanggal yang sudah lewat.</div>
+      </div></div></div>
+      <div class="sf"><button class="btn" id="sv2">Simpan Jam Kerja</button></div></div>
+    <div class="card nm sc full"><div class="sb">${sh('pin','Lokasi Presensi','Titik pusat dan radius area presensi')}
+      <div class="stl"><div><div class="srch"><input class="in" id="mQ" placeholder="Cari tempat / alamat" aria-label="Cari tempat atau alamat"/><button class="btn ghost" id="mSr" aria-label="Cari">${ic('search',16)}</button><button class="btn ghost" id="mMe">${ic('pin',16)} Lokasi saya</button></div><div class="map lg3" id="pick"></div></div>
+      <div>${fld('Latitude',`<input class="in" id="sLa" value="${esc(s.Latitude)}"/>`)}${fld('Longitude',`<input class="in" id="sLn" value="${esc(s.Longitude)}"/>`)}${fld('Radius maksimal (meter)',`<input class="in" type="number" min="10" id="sRad" value="${esc(s.RadiusMeter)}"/>`)}<p class="sn">Klik peta atau geser pin merah untuk menentukan titik lokasi sekolah.</p></div></div></div>
+      <div class="sf"><button class="btn" id="sv3">Simpan Lokasi</button></div></div>`}
+  else h+=`<div class="stg"><div class="card nm sc"><div class="sb">${sh('user','Profil','Data akun Anda')}<div class="kv"><span>Nama</span><b>${esc(S.user.nama)}</b></div><div class="kv"><span>NIP</span><b>${esc(S.user.nip)||'-'}</b></div><div class="kv"><span>Jenis PTK</span><b>${esc(S.user.jenisPTK)}</b></div><div class="kv"><span>Status</span><b>${esc(S.user.status)}</b></div><div class="kv"><span>Username</span><b>${esc(S.user.username)}</b></div></div></div>`;
+  h+=`<div class="card nm sc"><div class="sb">${sh('shield','Ganti Password','Gunakan password baru yang sulit ditebak')}${fld('Password Lama',`<input class="in" type="password" id="pO" autocomplete="current-password"/>`)}${fld('Password Baru (min. 4 karakter)',`<input class="in" type="password" id="pN" autocomplete="new-password"/>`)}${fld('Ulangi Password Baru',`<input class="in" type="password" id="pR" autocomplete="new-password"/>`)}</div><div class="sf"><button class="btn" id="svP">Ganti Password</button></div></div></div>`;
   setView(h);
   $('#svP').onclick=async()=>{const o=$('#pO').value,n=$('#pN').value;if(n.length<4)return toast('Password baru minimal 4 karakter','err');if(n!==$('#pR').value)return toast('Ulangi password tidak sama','err');try{await api('changePassword',{old:o,new:n});toast('Password berhasil diganti');$('#pO').value=$('#pN').value=$('#pR').value=''}catch(e){toast(e.message,'err')}};
   if(!a)return;
@@ -1199,6 +1267,7 @@ PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
   $('#sv1').onclick=()=>save({NamaSekolah:$('#sNama').value.trim(),Alamat:$('#sAl').value.trim(),LogoURL:$('#sLogo').value.trim(),TahunAjaran:$('#sTa').value.trim(),Semester:$('#sSm').value.trim(),Kota:$('#sKota').value.trim(),KepalaSekolah:$('#sKs').value.trim(),NIPKepsek:$('#sNk').value.trim()});
   $('#sv2').onclick=()=>{const hk=$$('.hk').filter(x=>x.checked).map(x=>x.value);if(!hk.length)return toast('Pilih minimal satu hari kerja','err');const jmI=$$('.jmI'),jpI=$$('.jpI');if(jmI.some(x=>!x.value)||jpI.some(x=>!x.value))return toast('Jam masuk dan jam pulang semua Jenis PTK wajib diisi','err');const tt=$('#sTT').value.trim();if(!/^\d+$/.test(tt)||+tt>60)return toast('Toleransi terlambat harus angka 0 - 60 menit','err');const o={ToleransiJam:String($('#sTol').value||3),ToleransiTerlambat:tt,HariKerja:hk.join(','),LiburNasional:$('#sLN').checked?'1':'0',CutiBersama:$('#sCB').checked?'1':'0'};PTK.forEach((p,i)=>{o['JamMasuk_'+SLUG[p]]=jmI[i].value;o['JamPulang_'+SLUG[p]]=jpI[i].value});o.JamMasuk=o.JamMasuk_Guru;o.JamPulang=o.JamPulang_Guru;save(o)};
   $('#sv4').onclick=()=>save({BacaWajah:$('#sBW').checked?'1':'0'});
+  $('#sBW').onchange=()=>{const on=$('#sBW').checked;$('#vmA').classList.toggle('on',on);$('#vmN').classList.toggle('on',!on);$('#bwT').textContent=on?'Aktif: wajah dicocokkan dengan data terdaftar':'Nonaktif: pegawai cukup selfie'};
   $('#sv3').onclick=()=>{const la=parseFloat($('#sLa').value),ln=parseFloat($('#sLn').value),r=parseInt($('#sRad').value);if(isNaN(la)||isNaN(ln)||la<-90||la>90||ln<-180||ln>180)return toast('Koordinat tidak valid','err');if(!(r>=10))return toast('Radius minimal 10 meter','err');save({Latitude:String(la),Longitude:String(ln),RadiusMeter:String(r)})};
   if(await needLib('leaf').then(()=>true,()=>false)&&document.getElementById('pick')){const la=+s.Latitude,ln=+s.Longitude,mp=L.map('pick').setView([la,ln],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
     const mk=L.marker([la,ln],{draggable:true,icon:L.divIcon({className:'',html:'<div class="pinI"></div>',iconSize:[26,26],iconAnchor:[13,26]})}).addTo(mp),ci=L.circle([la,ln],{radius:+s.RadiusMeter,color:'#1a6fe8',fillOpacity:.12}).addTo(mp);

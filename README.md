@@ -21,7 +21,18 @@ presensi-gtk/
     └── Update_v28.sql          # pembaruan untuk database yang sudah terpasang (pengaturan Baca ID wajah)
 ```
 
-## Pembaruan versi ini: suara rekaman dan pengaturan Baca ID wajah
+## Pembaruan versi ini: tampilan Pengaturan modern
+
+Hanya tampilan halaman **Pengaturan** (`index.html`) yang berubah. Tidak ada perubahan database, jadi tidak ada SQL baru yang perlu dijalankan.
+
+- **Verifikasi Wajah:** checkbox lama diganti saklar (toggle) on/off. Penjelasan **Aktif** dan **Nonaktif** kini dipisah menjadi dua kotak berbeda baris; kotak yang sedang dipakai diberi garis biru dan label "Dipakai sekarang", dan berubah langsung saat saklar digeser. Perubahan tetap baru berlaku setelah tombol Simpan Verifikasi ditekan.
+- **Tata letak:** setiap bagian menjadi kartu dengan judul, keterangan singkat, dan tombol Simpan di bagian bawah kartu. Di laptop: Profil Sekolah dan Verifikasi Wajah berdampingan; Jam Kerja dibagi dua kolom (tabel jam dan toleransi di kiri, hari kerja dan libur otomatis di kanan); Lokasi Presensi menampilkan peta di kiri dan isian koordinat/radius di kanan. Di HP semua kartu tersusun satu kolom dan tabel jam kerja muat tanpa digeser.
+- **Hari kerja** kini berupa tombol pil yang bisa diketuk, dan **Ikuti libur nasional / cuti bersama** memakai saklar. Fungsi dan nilai yang disimpan tidak berubah.
+- `sw.js` naik ke `gtk-shell-v17` supaya perangkat pengguna mengambil tampilan baru.
+
+**Yang perlu dilakukan:** unggah ulang `index.html` dan `sw.js` (atau seluruh isi proyek). Bila tampilan lama masih muncul, tutup dan buka ulang aplikasi sekali.
+
+## Pembaruan sebelumnya: suara rekaman dan pengaturan Baca ID wajah
 
 **Suara presensi.** Setelah presensi berhasil, aplikasi memutar rekaman di `assets/suara/`:
 
@@ -45,7 +56,7 @@ Presensi yang gagal tetap memakai nada dan suara bawaan perangkat, karena tidak 
 
 1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v28.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
 2. Unggah ulang seluruh isi proyek, termasuk folder `assets/suara/`.
-3. Perubahan lain: `sw.js` naik ke `gtk-shell-v16`; foto presensi kini mempertahankan rasio kamera (sebelumnya selalu dipaksa 4:3).
+3. Perubahan lain: `sw.js` naik ke `gtk-shell-v16` (kini v17); foto presensi kini mempertahankan rasio kamera (sebelumnya selalu dipaksa 4:3).
 
 ## Pembaruan sebelumnya: penyesuaian tampilan HP
 
