@@ -159,6 +159,13 @@ body{overflow:hidden!important}
 #gtk .cam.ok:after{border-color:#22c55e}#gtk .cam.bad:after{border-color:#f59e0b}
 #gtk .cam.on.scan:before{content:'';position:absolute;left:27%;right:27%;top:14%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);box-shadow:0 0 12px #22d3ee;animation:scn 2.2s ease-in-out infinite;z-index:2;pointer-events:none}
 @keyframes scn{0%,100%{top:14%}50%{top:86%}}
+#gtk .nfo{position:absolute;inset:0;z-index:5;background:#0b1b3f;overflow:hidden}
+#gtk .nfo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#gtk .nfo .nfn{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:rgba(0,12,50,.72);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;line-height:1}
+#gtk .nfo .nfc{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;background:linear-gradient(0deg,rgba(0,12,50,.88),rgba(0,12,50,0));display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:13px;font-weight:700}
+#gtk .nfo .nfp{width:70%;max-width:260px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
+#gtk .nfo .nfp i{display:block;height:100%;background:#22c55e;animation:nfp 3s linear forwards}
+@keyframes nfp{from{width:0}to{width:100%}}
 #gtk .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;z-index:3;pointer-events:none}
 #gtk .hud b{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 13px;border-radius:999px;background:rgba(0,12,50,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;line-height:1.3}
 #gtk .hud i{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
@@ -666,7 +673,7 @@ async function suratBlob(r){busy(true,'Memuat lampiran...');
     if(!x.ok)throw new Error('Lampiran tidak ditemukan atau sudah dihapus');
     return new Blob([await x.arrayBuffer()],{type:r.lampTipe||x.headers.get('content-type')||'application/octet-stream'})}finally{busy(false)}}
 
-async function api(action,p){p=Object.assign({},p||{});if(S.token&&!p.token)p.token=S.token;const ov=action!=='login';busy(true,LBL[action],ov);
+async function api(action,p){p=Object.assign({},p||{});if(S.token&&!p.token)p.token=S.token;const ov=action!=='login';busy(true,action==='submitPresensi'&&S.st&&S.st.BacaWajah==='0'?'Menyimpan presensi...':LBL[action],ov);
   try{if(IS){await sleep(120);p.action=action;return MOCK(action,p)}
     await initSb();
     if(action==='login'&&/^admin$|@/i.test(p.username||'')){const r=await sb.auth.signInWithPassword({email:p.username.includes('@')?p.username:ADMIN_EMAIL,password:p.password});if(r.error)throw new Error(/invalid login|credentials/i.test(r.error.message)?'Username atau password salah':'Gagal login admin: '+r.error.message);return{token:'adm'}}
@@ -755,7 +762,7 @@ $('#lgForm').onsubmit=async e=>{e.preventDefault();const b=$('#lgBtn'),bt=b.inne
   catch(x){toast(x.message,'err')}finally{b.disabled=false;b.innerHTML=bt}};
 async function enter(){const b=await api('bootstrap');S.user=b.user;S.st=b.settings;S.off=b.serverMs-Date.now();S.peg=null;S.rk=null;
   brand();buildShell();tick();$('#login').classList.add('hid');$('#app').classList.remove('hid');await go('dash','init');
-  if(!IS&&S.user.role==='Pegawai'&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{loadFace().catch(()=>{})},1200)}
+  if(!IS&&S.user.role==='Pegawai'&&useFace()&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{loadFace().catch(()=>{})},1200)}
 async function boot(){brand();$('#lgPv').classList.toggle('hid',!IS);
   try{S.st=await api('publicSettings')}catch(e){S.st={}}brand();
   if(!IS&&S.token){try{await enter()}catch(e){store.d('gtk_token');S.token=''}}}
@@ -779,25 +786,25 @@ PAGES.dash=async()=>{const d=await api('dashboard'),adm=S.user.role==='Admin',st
     <div class="card nm cact"><div class="ch"><h3>${ic('clock')} Aktivitas Terbaru</h3></div>${d.recent.length?d.recent.map(r=>`<div class="act"><i style="background:${r.aksi==='masuk'?'#1a6fe8':'#f59e0b'}">${ic(r.aksi==='masuk'?'check':'logout',16)}</i><div><b>Presensi ${r.aksi}</b><small>${esc(r.nama)} · ${esc(fd(r.tgl))}</small></div><time>${esc(r.jam)}</time></div>`).join(''):'<div class="empty">Belum ada aktivitas</div>'}</div></div>
     <div class="g2">${adm?`<div class="card nm"><div class="ch"><h3>${ic('users')} Kehadiran per Jenis PTK (hari ini)</h3></div>${d.ptk.map(p=>{const pc=p.t?Math.round(p.h*100/p.t):0;return `<div class="pg"><div><span>${p.l}</span><span>${p.h}/${p.t} (${pc}%)</span></div><p><i style="width:${pc}%"></i></p></div>`}).join('')}</div>`
     :prof('cprof1')}
-    <div class="card nm"><div class="ch"><h3>${ic('clock')} Ketentuan Presensi</h3></div>${ketJam}<div class="kv"><span>Radius lokasi</span><b>${esc(st.RadiusMeter)} meter</b></div></div></div>`);
+    <div class="card nm"><div class="ch"><h3>${ic('clock')} Ketentuan Presensi</h3></div>${ketJam}<div class="kv"><span>Radius lokasi</span><b>${esc(st.RadiusMeter)} meter</b></div><div class="kv"><span>Verifikasi presensi</span><b>${useFace()?'ID wajah':'Selfie 3 detik'}</b></div></div></div>`);
   mkChart('#cBar',{type:'bar',data:{labels:d.week.labels,datasets:[{label:'Tepat Waktu',data:d.week.tepat,backgroundColor:'#22c55e',borderRadius:4,stack:'a'},{label:'Terlambat',data:d.week.telat,backgroundColor:'#ef4444',borderRadius:4,stack:'a'},{label:'Izin/Sakit/DL',data:d.week.izin,backgroundColor:'#8b5cf6',borderRadius:4,stack:'a'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
   mkChart('#cPie',{type:'doughnut',data:{labels:pieL,datasets:[{data:tot?d.pie:[1],backgroundColor:tot?cols:['#e2e8f0'],borderWidth:0}]},options:{cutout:'68%',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:!!tot}}},plugins:[{id:'ct',afterDraw(c){const x=c.ctx,a=c.chartArea,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#0f1d3a';x.font="800 22px 'Plus Jakarta Sans'";x.fillText(tot,cx,cy+5);x.fillStyle='#64748b';x.font="600 10px 'Plus Jakarta Sans'";x.fillText(adm?'Pegawai':'Hari',cx,cy+20);x.restore()}}]})};
 
 /* ================= PRESENSI (PEGAWAI) ================= */
 const P={pos:null,stream:null,watch:null,tm:null,map:null,um:null,faceReady:false,today:null,busy:false,camTok:0,camBusy:false,type:null,det:null,camErr:'',q:null,idle:'',fl:null};
-PAGES.presensi=async()=>{P.today=await api('myToday');P.pos=null;P.gMsg='';P.stream=null;P.camTok++;P.camBusy=false;P.type=null;P.auto=null;P.autoOk=0;P.autoN=0;P.autoAt=0;P.err='';P.q=null;P.idle='';clearTimeout(P.det);P.det=null;const st=S.st;
+PAGES.presensi=async()=>{P.today=await api('myToday');if(P.today&&P.today.baca!=null)S.st.BacaWajah=P.today.baca;P.nf=null;P.nfT0=Date.now();nfHide();P.pos=null;P.gMsg='';P.stream=null;P.camTok++;P.camBusy=false;P.type=null;P.auto=null;P.autoOk=0;P.autoN=0;P.autoAt=0;P.err='';P.q=null;P.idle='';clearTimeout(P.det);P.det=null;const st=S.st;
   setView(`<div class="pr"><div class="card nm"><div class="ch"><h3>${ic('camera')} Presensi Wajah</h3></div>
     <div class="cam" id="cam"><video id="vid" autoplay playsinline muted class="hid"></video><div id="camPh"><i class="spn"></i><p>Menyiapkan kamera...</p></div><div class="hud hid" id="camHud"><b><i></i><span id="camSt"></span></b></div></div>
     <div class="note" id="pNote">Memuat...</div>
-    ${S.user.face?'':`<div class="bg"><button class="btn ghost" id="bEnr">${ic('user',16)} Daftarkan Wajah</button></div>`}
+    ${S.user.face||!useFace()?'':`<div class="bg"><button class="btn ghost" id="bEnr">${ic('user',16)} Daftarkan Wajah</button></div>`}
     <div class="bg hid" id="pRetry" style="margin-top:8px"><button class="btn ghost" id="bRetryPres" type="button">${ic('refresh',16)} Coba Presensi Lagi</button></div>
     ${IS?`<label style="display:flex;gap:8px;margin-top:12px;font-size:12px;color:#475a7a"><input type="checkbox" id="simOut"/> Simulasi berada di luar jangkauan lokasi (khusus Preview)</label>`:''}</div>
     <div><div class="card"><div class="big" id="pClock">--:--:--</div><div style="color:#64748b;margin-bottom:8px" id="pDate"></div>
     <div class="kv"><span>Jam masuk</span><b>${esc(jamOf(S.user.jenisPTK).m)}</b></div><div class="kv"><span>Jam pulang</span><b>${esc(jamOf(S.user.jenisPTK).p)}</b></div><div class="kv"><span>Presensi masuk</span><b id="pIn">-</b></div><div class="kv"><span>Presensi pulang</span><b id="pOut">-</b></div></div>
     <div class="card nm"><div class="ch"><h3>${ic('pin')} Lokasi</h3><div style="display:flex;gap:6px;align-items:center"><span id="pDist" class="chip n">Mencari GPS...</span><button class="btn ghost" id="bGps" type="button" style="padding:5px 10px;font-size:12px">${ic('refresh',14)} Ulangi</button></div></div><div class="map" id="pmap"></div></div></div></div>`);
-  if($('#bEnr'))$('#bEnr').onclick=enrollFace;if($('#bGps'))$('#bGps').onclick=()=>{P.gMsg='';gpsRun(true)};$('#bRetryPres').onclick=()=>{P.autoN=0;P.autoAt=0;P.err='';P.buf=[];$('#pRetry').classList.add('hid');pUpd()};
-  initMap();startGps();P.tm=setInterval(pUpd,1000);pUpd();
-  S.cleanup=()=>{sndStop();clearInterval(P.tm);gpsStop();P.camTok++;P.camBusy=false;clearTimeout(P.det);P.det=null;if(P.stream)P.stream.getTracks().forEach(t=>t.stop());P.stream=null;if(P.map){P.map.remove();P.map=null}}};
+  if($('#bEnr'))$('#bEnr').onclick=enrollFace;if($('#bGps'))$('#bGps').onclick=()=>{P.gMsg='';gpsRun(true)};$('#bRetryPres').onclick=()=>{P.autoN=0;P.autoAt=0;P.err='';P.buf=[];P.nfT0=Date.now();$('#pRetry').classList.add('hid');pUpd()};
+  initMap();startGps();P.tm=setInterval(pUpd,1000);pUpd();sndPreload();
+  S.cleanup=()=>{nfCancel();clearInterval(P.tm);gpsStop();P.camTok++;P.camBusy=false;clearTimeout(P.det);P.det=null;if(P.stream)P.stream.getTracks().forEach(t=>t.stop());P.stream=null;if(P.map){P.map.remove();P.map=null}}};
 async function initMap(){try{await needLib('leaf')}catch(e){return}if(P.map||!document.getElementById('pmap'))return;const la=+S.st.Latitude,ln=+S.st.Longitude;P.map=L.map('pmap',{zoomControl:true,attributionControl:false}).setView([la,ln],17);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(P.map);
   L.circle([la,ln],{radius:+S.st.RadiusMeter,color:'#1a6fe8',fillOpacity:.12,weight:2}).addTo(P.map);
@@ -836,25 +843,53 @@ function pUpd(){if(S.page!=='presensi'||!$('#pClock'))return;const t=P.today,st=
   const inM=nm>=jm-tol&&nm<=jm+tol,inP=nm>=jp-tol&&nm<=jp+tol;let msg='',cls='note';
   if(!t.workday){msg=t.libur?'Hari libur: '+t.libur:'Hari ini bukan hari kerja.'}
   else if(t.izin){msg='Hari ini Anda tercatat: '+t.izin.jenis+(t.izin.ket?' ('+t.izin.ket+')':'')}
-  else if(!S.user.face){msg='Wajah belum terdaftar. Hadapkan wajah ke kamera lalu tekan "Daftarkan Wajah".';cls='note r'}
+  else if(useFace()&&!S.user.face){msg='Wajah belum terdaftar. Hadapkan wajah ke kamera lalu tekan "Daftarkan Wajah".';cls='note r'}
   else if(!P.pos){msg=P.gMsg||'Menunggu lokasi GPS...';if(P.gMsg)cls='note r'}
   else if(!inR){msg='Anda berada di luar jangkauan lokasi presensi ('+Math.round(P.dist)+' m). Mendekatlah ke sekolah.'+(P.pos.acc>150?' Akurasi GPS rendah (±'+Math.round(P.pos.acc)+' m): aktifkan Lokasi Tepat/Precise dan keluar ke tempat terbuka, lalu tekan Ulangi.':'');cls='note r'}
   else if(r.masuk&&r.pulang){msg='Presensi hari ini sudah lengkap. Terima kasih!';cls='note g'}
   else if(!r.masuk&&!inM){msg='Presensi masuk dibuka pukul '+hm(jm-tol)+' - '+hm(jm+tol)+' WIB.'}
   else if(r.masuk&&!r.pulang&&!inP){msg='Presensi pulang dibuka pukul '+hm(jp-tol)+' - '+hm(jp+tol)+' WIB.'}
-  else{msg='Lokasi sesuai. Hadapkan wajah ke kamera, presensi tersimpan otomatis.';cls='note g'}
+  else{msg=useFace()?'Lokasi sesuai. Hadapkan wajah ke kamera, presensi tersimpan otomatis.':'Lokasi sesuai. Hadapkan wajah ke kamera untuk selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis.';cls='note g'}
   if(P.err&&Date.now()<P.errT){msg=P.err;cls='note r'}
   const n=$('#pNote');if(!P.busy){n.className=cls;n.textContent=msg}
-  const ok=t.workday&&!t.izin&&S.user.face&&inR&&!P.busy;
+  const ok=t.workday&&!t.izin&&(S.user.face||!useFace())&&inR&&!P.busy;
   let ty=null,can=false;if(!r.masuk&&inM){ty='masuk';can=true}else if(!r.pulang&&inP){ty='pulang';can=true}else if(r.masuk&&r.pulang)ty='selesai';else ty=r.masuk?'pulang':'masuk';
   P.type=can?ty:null;P.auto=(ok&&can&&!P.autoOk)?ty:null;
-  camSync(!!(t.workday&&!t.izin&&!(r.masuk&&r.pulang)&&(!S.user.face||can)&&!P.autoOk),idleMsg(t,r,jm,jp,tol));
+  camSync(!!(t.workday&&!t.izin&&!(r.masuk&&r.pulang)&&((useFace()&&!S.user.face)||can)&&!P.autoOk),idleMsg(t,r,jm,jp,tol));
   const rb=$('#pRetry');if(rb)rb.classList.toggle('hid',!(P.autoN>=3&&!P.autoOk&&P.auto));
   if(IS)autoTry()}
 /* Presensi otomatis: begitu wajah terbaca stabil (>=2 frame baik berturut-turut) dan syarat lokasi/waktu terpenuhi, langsung disimpan.
    Server tetap mencocokkan wajah. Maks. 3 percobaan otomatis (jeda 6 dtk), lalu muncul tombol Coba Presensi Lagi. Sekali berhasil, tidak diulang pada sesi halaman yang sama. */
 function autoTry(){if(P.busy||P.autoOk||!P.auto||document.hidden||Date.now()<P.autoAt||P.autoN>=3)return;
+  if(!useFace()){nfBegin();return}
   if(!IS&&(!P.stream||!P.buf||P.buf.length<2))return;doPres(P.auto,true)}
+/* ===== PRESENSI TANPA BACA ID WAJAH (pengaturan admin "Baca ID wajah" nonaktif) =====
+   Selfie diambil otomatis, ditampilkan 3 detik (bisa diulang), lalu presensi tersimpan tanpa pencocokan wajah.
+   Lokasi, jam, dan izin tetap diperiksa server; foto selfie wajib tersimpan sebagai bukti. */
+const useFace=()=>!(S.st&&S.st.BacaWajah==='0');
+function nfLoop(tok){clearTimeout(P.det);
+  const run=()=>{if(tok!==P.camTok||!P.stream||S.page!=='presensi')return;
+    if(!P.busy&&!P.nf&&P.auto&&!P.autoOk)hud({k:'wait',msg:'Hadapkan wajah ke kamera. Selfie diambil otomatis'});
+    autoTry();P.det=setTimeout(run,200)};
+  run()}
+function nfBegin(){if(P.nf||P.busy)return;const v=$('#vid');
+  if(Date.now()-(P.nfT0||0)<(P.stream?2000:1200))return;
+  if(!IS||P.stream){if(!P.stream||!v||!v.videoWidth||v.paused||lumOf(v)<30)return}
+  P.nf={type:P.auto,shot:snap(),end:Date.now()+3000,save:false};nfShow()}
+function nfShow(){const c=$('#cam');if(!c||!P.nf)return;nfHide();
+  const d=document.createElement('div');d.className='nfo';d.id='nfo';
+  d.innerHTML='<img alt="Selfie presensi" src="'+P.nf.shot+'"/><div class="nfn" id="nfN">3</div><div class="nfc"><span id="nfT"></span><div class="nfp" id="nfP"><i></i></div><button class="btn ghost" id="nfRe" type="button">'+ic('refresh',14)+' Ulangi foto</button></div>';
+  c.appendChild(d);hud({ok:true,msg:'Selfie diambil'});
+  $('#nfRe').onclick=()=>{nfCancel();P.nfT0=Date.now()};
+  P.nfIv=setInterval(nfStep,150);nfStep()}
+function nfStep(){const o=P.nf;if(!o||o.save)return;const s=Math.ceil((o.end-Date.now())/1000);
+  if(s>0){const a=$('#nfN'),b=$('#nfT');if(a)a.textContent=s;if(b)b.textContent='Presensi '+o.type+' tersimpan dalam '+s+' detik';return}
+  clearInterval(P.nfIv);P.nfIv=null;
+  if(P.busy||P.autoOk||P.auto!==o.type||document.hidden){nfCancel();return}
+  o.save=true;const a=$('#nfN'),b=$('#nfT'),r=$('#nfRe'),q=$('#nfP');if(a)a.classList.add('hid');if(r)r.classList.add('hid');if(q)q.classList.add('hid');if(b)b.textContent='Menyimpan presensi '+o.type+'...';
+  doPres(o.type,true,o.shot)}
+function nfHide(){clearInterval(P.nfIv);P.nfIv=null;const d=document.getElementById('nfo');if(d)d.remove()}
+function nfCancel(){P.nf=null;nfHide()}
 /* ===== KAMERA OTOMATIS & PEMINDAI WAJAH ===== */
 const eu=(a,b)=>{let s=0;for(let i=0;i<a.length;i++){const x=a[i]-b[i];s+=x*x}return Math.sqrt(s)};
 const mean=L=>L[0].map((_,k)=>L.reduce((a,d)=>a+d[k],0)/L.length);
@@ -873,12 +908,12 @@ function camErrMsg(e){const n=e&&e.name;
   return 'Kamera gagal diaktifkan'+(e&&e.message?': '+e.message:'')+'.'}
 function hud(q){const h=$('#camHud'),c=$('#cam');if(!h||!c)return;const ok=!!q.ok,wait=q.k==='wait';h.className='hud'+(ok?' ok':wait?'':' bad');$('#camSt').textContent=q.msg||'';
   c.classList.toggle('ok',ok);c.classList.toggle('bad',!ok&&!wait);c.classList.toggle('scan',!ok)}
-function stopCam(m){P.buf=[];P.camTok++;P.camBusy=false;clearTimeout(P.det);P.det=null;if(P.stream)P.stream.getTracks().forEach(t=>t.stop());P.stream=null;
+function stopCam(m){nfCancel();P.buf=[];P.camTok++;P.camBusy=false;clearTimeout(P.det);P.det=null;if(P.stream)P.stream.getTracks().forEach(t=>t.stop());P.stream=null;
   const v=$('#vid');if(v){v.srcObject=null;v.classList.add('hid')}const c=$('#cam');if(c)c.classList.remove('on','ok','bad','scan');const h=$('#camHud');if(h)h.classList.add('hid');
   if(S.page==='presensi')camIdle(m)}
 async function startCam(){if(P.camBusy||P.stream)return;const tok=++P.camTok;P.camBusy=true;P.camErr='';camPh('load','Menyiapkan kamera...');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){P.camBusy=false;P.camErr='x';camPh('err',IS?'Kamera tidak tersedia di Preview. Verifikasi wajah disimulasikan.':'Browser tidak mendukung kamera. Gunakan Chrome atau Safari terbaru dan buka lewat HTTPS.');return}
-  P.buf=[];if(!IS)loadFace().catch(()=>{});
+  P.buf=[];if(!IS&&useFace())loadFace().catch(()=>{});
   let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false})}
   catch(e){if(tok!==P.camTok)return;P.camBusy=false;P.camErr=e&&e.name||'x';camPh('err',camErrMsg(e));return}
   if(tok!==P.camTok){s.getTracks().forEach(t=>t.stop());return}
@@ -889,10 +924,11 @@ async function startCam(){if(P.camBusy||P.stream)return;const tok=++P.camTok;P.c
   if(tok!==P.camTok)return;
   const c=$('#cam');if(v.videoWidth&&v.videoHeight){c.style.setProperty('--ar',v.videoWidth+'/'+v.videoHeight);c.style.setProperty('--arn',(v.videoWidth/v.videoHeight).toFixed(4))}
   v.classList.remove('hid');$('#camPh').classList.add('hid');c.classList.add('on');
-  hud({k:'wait',msg:IS?'Kamera aktif (Preview)':P.faceReady?'Mencari wajah...':'Memuat model pengenalan wajah...'});
-  if(!IS){try{await loadFace()}catch(e){if(tok===P.camTok){hud({k:'bad',msg:'Model wajah gagal dimuat'});toast(e.message,'err')}}}
+  hud({k:'wait',msg:IS?'Kamera aktif (Preview)':!useFace()?'Hadapkan wajah ke kamera untuk selfie':P.faceReady?'Mencari wajah...':'Memuat model pengenalan wajah...'});
+  if(!IS&&useFace()){try{await loadFace()}catch(e){if(tok===P.camTok){hud({k:'bad',msg:'Model wajah gagal dimuat'});toast(e.message,'err')}}}
   if(tok!==P.camTok)return;P.camBusy=false;pUpd();
-  if(!IS&&P.faceReady){hud({k:'wait',msg:'Mencari wajah...'});faceLoop(tok)}}
+  if(!IS&&!useFace()){P.nfT0=Date.now();nfLoop(tok)}
+  else if(!IS&&P.faceReady){hud({k:'wait',msg:'Mencari wajah...'});faceLoop(tok)}}
 function loadFace(){if(IS||P.faceReady)return Promise.resolve();
   return P.fl||(P.fl=(async()=>{if(!window.faceapi)await loadScript(FACE_CDN+'dist/face-api.js');const m=FACE_CDN+'model/';
     await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(m),faceapi.nets.faceLandmark68Net.loadFromUri(m),faceapi.nets.faceRecognitionNet.loadFromUri(m)]);await warmFace();P.faceReady=true})()
@@ -944,9 +980,10 @@ async function getDesc(need=3,useBuf=true,limit=10000){if(IS)return [];if(!P.str
 /* Kamera otomatis mati saat aplikasi di latar belakang / tab disembunyikan, dan menyala lagi otomatis saat kembali ke menu presensi */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&P.stream)stopCam()});
 window.addEventListener('pagehide',()=>{if(P.stream)stopCam()});
-function snap(){const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d'),v=$('#vid');
-  if(P.stream&&v&&v.videoWidth)x.drawImage(v,0,0,320,240);else{x.fillStyle='#0b1b3f';x.fillRect(0,0,320,240);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Foto simulasi (preview)',60,125)}
-  return c.toDataURL('image/jpeg',.6)}
+function snap(){const v=$('#vid'),ok=!!(P.stream&&v&&v.videoWidth);let w=320,h=240;if(ok){const k=400/Math.max(v.videoWidth,v.videoHeight);w=Math.round(v.videoWidth*k);h=Math.round(v.videoHeight*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  if(ok)x.drawImage(v,0,0,w,h);else{x.fillStyle='#0b1b3f';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Foto simulasi (preview)',60,125)}
+  return c.toDataURL('image/jpeg',.7)}
 /* ===== SUARA PRESENSI ===== */
 let _ac=null;
 ['pointerup','touchend','keydown'].forEach(t=>document.addEventListener(t,()=>{try{sndUnlock();
@@ -971,18 +1008,29 @@ function sndText(type,bad,nama){const n=sndNama(nama),w=sndWaktu(),c=n?', '+n:''
 function sndSay(txt){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const v=sndVoice();const parts=String(txt).match(/[^.!?]+[.!?]?/g)||[txt];
   parts.forEach(p=>{p=p.trim();if(!p)return;const u=new SpeechSynthesisUtterance(p);u.lang='id-ID';u.rate=1.08+Math.random()*.06;u.pitch=1+Math.random()*.06;u.volume=1;if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)})}catch(e){}}
 try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}}catch(e){}
-/* Rekaman suara (opsional): isi dengan alamat file audio (https://...mp3) atau data:audio/mpeg;base64,... Jika kosong, dipakai suara bawaan perangkat. */
-const SUARA={masukOk:'',masukTelat:'',pulangOk:'',pulangAwal:'',gagal:''};
-let _au=null;
-function sndStop(){try{if(_au){_au.pause();_au=null}if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
-function sndPres(kind,txt,key){if(kind==='ok')sndTone([[660,.16],[880,.16],[1175,.28]]);else if(kind==='warn')sndTone([[660,.18],[523,.3]]);else sndTone([[220,.28,'square'],[196,.4,'square']]);
-  setTimeout(()=>{const src=SUARA[key];if(src){try{sndStop();_au=new Audio(src);_au.play().catch(()=>sndSay(txt))}catch(e){sndSay(txt)}}else sndSay(txt)},kind==='ok'?550:600)}
-async function doPres(type,auto){if(P.busy)return;P.busy=true;sndUnlock();P.err='';const n=$('#pNote');n.className='note g';n.textContent=auto?'Wajah terbaca. Menyimpan presensi '+type+'...':'Memindai wajah... tahan posisi sejenak.';
-  try{const desc=await getDesc(),photo=snap();const r=await api('submitPresensi',{type,lat:P.pos.lat,lng:P.pos.lng,desc,photo});P.autoOk=1;toast(r.msg,'ok');
+/* Rekaman suara presensi (file di assets/suara/): datang tepat waktu, terlambat, dan pulang.
+   Diputar lewat Web Audio agar tetap bisa diputar otomatis setelah presensi; bila gagal dimuat, dipakai nada + suara bawaan perangkat. */
+const SUARA={masukOk:'assets/suara/datang-pagi.mp3',masukTelat:'assets/suara/terlambat.mp3',pulangOk:'assets/suara/presensi-pulang.mp3',pulangAwal:'assets/suara/presensi-pulang.mp3',gagal:''};
+let _au=null,_sr=null;const _sb={};
+function sndStop(){try{if(_sr){_sr.stop();_sr=null}if(_au){_au.pause();_au=null}if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function sndLoad(src){if(!src)return Promise.resolve(null);
+  return _sb[src]||(_sb[src]=(async()=>{try{const r=await fetch(src);if(!r.ok)throw new Error('x');const ab=await r.arrayBuffer(),o={blob:new Blob([ab],{type:'audio/mpeg'}),buf:null};
+    try{sndUnlock();if(_ac)o.buf=await new Promise((ok,no)=>{const q=_ac.decodeAudioData(ab.slice(0),ok,no);if(q&&q.catch)q.catch(no)})}catch(e){}
+    return o}catch(e){delete _sb[src];return null}})())}
+function sndPreload(){try{if(navigator.connection&&navigator.connection.saveData)return;const r=(P.today&&P.today.rec)||{};(r.masuk||+wib().time.slice(0,2)>=11?['pulangOk']:['masukOk','masukTelat']).forEach(k=>sndLoad(SUARA[k]))}catch(e){}}
+async function sndFile(src){const x=await sndLoad(src);if(!x)return false;sndStop();
+  try{sndUnlock();if(_ac&&x.buf){if(_ac.state!=='running')await Promise.race([_ac.resume(),sleep(400)]);
+    if(_ac.state==='running'){const n=_ac.createBufferSource();n.buffer=x.buf;n.connect(_ac.destination);n.onended=()=>{if(_sr===n)_sr=null};_sr=n;n.start();return true}}}catch(e){}
+  try{const u=URL.createObjectURL(x.blob),a=new Audio(u);a.onended=()=>URL.revokeObjectURL(u);_au=a;await a.play();return true}catch(e){return false}}
+function sndFallback(kind,txt){if(kind==='ok')sndTone([[660,.16],[880,.16],[1175,.28]]);else if(kind==='warn')sndTone([[660,.18],[523,.3]]);else sndTone([[220,.28,'square'],[196,.4,'square']]);
+  setTimeout(()=>sndSay(txt),kind==='ok'?550:600)}
+function sndPres(kind,txt,key){const src=SUARA[key];if(!src)return sndFallback(kind,txt);sndFile(src).then(ok=>{if(!ok)sndFallback(kind,txt)}).catch(()=>sndFallback(kind,txt))}
+async function doPres(type,auto,shot){if(P.busy)return;P.busy=true;sndUnlock();P.err='';const n=$('#pNote'),nf=!useFace();n.className='note g';n.textContent=nf?'Menyimpan presensi '+type+'...':auto?'Wajah terbaca. Menyimpan presensi '+type+'...':'Memindai wajah... tahan posisi sejenak.';
+  try{const desc=nf?[]:await getDesc(),photo=nf?(shot||snap()):snap();const r=await api('submitPresensi',{type,lat:P.pos.lat,lng:P.pos.lng,desc,photo});P.autoOk=1;toast(r.msg,'ok');
     const rc=r.rec||{},nm=S.user.nama||'',bad=type==='masuk'?rc.stMasuk==='Terlambat':rc.stPulang==='Pulang Lebih Awal';
     sndPres(bad?'warn':'ok',sndText(type,bad,nm),type+(bad?(type==='masuk'?'Telat':'Awal'):'Ok'));
     try{P.today=await api('myToday')}catch(e){}}
-  catch(e){P.autoN=(P.autoN||0)+1;P.autoAt=Date.now()+6000;P.err=e.message;P.errT=Date.now()+9000;toast(e.message,'err');n.className='note r';n.textContent=e.message;sndPres('err','Presensi belum berhasil. '+String(e.message||'').replace(/\.\.\.|…/g,'.').slice(0,120),'gagal')}finally{P.busy=false;pUpd()}}
+  catch(e){P.autoN=(P.autoN||0)+1;P.autoAt=Date.now()+6000;P.err=e.message;P.errT=Date.now()+9000;toast(e.message,'err');n.className='note r';n.textContent=e.message;sndPres('err','Presensi belum berhasil. '+String(e.message||'').replace(/\.\.\.|…/g,'.').slice(0,120),'gagal')}finally{P.busy=false;P.nf=null;nfHide();pUpd()}}
 /* Pendaftaran wajah: satu kali rekam (5 frame baik, ±2 detik), bukan 3 putaran. Frame yang sudah siap di latar dipakai lebih dulu. */
 async function enrollFace(){if(P.busy||S.user.face)return;if(!IS&&!P.stream){toast('Kamera belum siap. Tunggu hingga kamera aktif.','err');return}
   P.busy=true;sndUnlock();const n=$('#pNote'),be=$('#bEnr');if(be)be.disabled=true;n.className='note';n.textContent='Merekam wajah... hadap lurus ke kamera dan tahan sebentar.';
@@ -1136,6 +1184,10 @@ PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
     <div class="f"><span>Hari Kerja</span><div class="tb">${[1,2,3,4,5,6,0].map(d=>`<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="hk" value="${d}" ${hk.includes(String(d))?'checked':''}/>${HARIF[d]}</label>`).join('')}</div></div>
     <div class="f"><span>Libur Otomatis (SKB 3 Menteri)</span><div class="tb"><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="sLN" ${s.LiburNasional!=='0'?'checked':''}/>Ikuti libur nasional</label><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="sCB" ${s.CutiBersama!=='0'?'checked':''}/>Ikuti cuti bersama</label></div></div><div class="note" style="margin-bottom:10px">Hari yang dicentang tidak dihitung hari kerja: presensi ditutup dan rekap tidak menghitung Alpa. Hapus centang cuti bersama bila sekolah tetap masuk pada hari cuti bersama. Perubahan berlaku juga pada rekap tanggal yang sudah lewat.</div>
     <p style="font-size:12px;color:#64748b;margin-bottom:10px">Jam kerja dapat berbeda untuk tiap Jenis PTK. Absen masuk dibuka (jam masuk &minus; batas) sampai (jam masuk + batas); begitu pula absen pulang. Hijau = tepat waktu, merah = terlambat / pulang lebih awal.</p><button class="btn" id="sv2">Simpan Jam Kerja</button></div></div>
+    <div class="card"><div class="ch"><h3>${ic('camera')} Verifikasi Wajah Saat Presensi</h3></div>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-weight:700"><input type="checkbox" id="sBW" style="margin-top:3px" ${s.BacaWajah!=='0'?'checked':''}/><span>Baca ID wajah saat presensi</span></label>
+    <div class="note" style="margin:10px 0"><b>Aktif:</b> presensi mencocokkan wajah dengan data wajah yang terdaftar, sehingga pegawai wajib mendaftarkan wajah lebih dulu. <b>Nonaktif:</b> pegawai cukup selfie. Foto tampil 3 detik, lalu presensi tersimpan otomatis tanpa pencocokan ID wajah, jadi lebih mudah untuk kamera HP yang kurang jelas. Lokasi, jam presensi, dan izin tetap diperiksa, dan foto selfie tetap tersimpan sebagai bukti.</div>
+    <button class="btn" id="sv4">Simpan Verifikasi</button></div>
     <div class="card"><div class="ch"><h3>${ic('pin')} Lokasi Presensi</h3><div class="tb"><input class="in" id="mQ" placeholder="Cari tempat / alamat"/><button class="btn ghost" id="mSr">${ic('search',16)}</button><button class="btn ghost" id="mMe">${ic('pin',16)} Lokasi saya</button></div></div><div class="map lg3" id="pick"></div>
     <div class="fg" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr">${fld('Latitude',`<input class="in" id="sLa" value="${esc(s.Latitude)}"/>`)}${fld('Longitude',`<input class="in" id="sLn" value="${esc(s.Longitude)}"/>`)}${fld('Radius maksimal (meter)',`<input class="in" type="number" min="10" id="sRad" value="${esc(s.RadiusMeter)}"/>`)}</div><p style="font-size:12px;color:#64748b;margin-bottom:10px">Klik peta atau geser pin merah untuk menentukan titik lokasi sekolah.</p><button class="btn" id="sv3">Simpan Lokasi</button></div>`}
   else h+=`<div class="card"><div class="ch"><h3>${ic('user')} Profil</h3></div><div class="kv"><span>Nama</span><b>${esc(S.user.nama)}</b></div><div class="kv"><span>NIP</span><b>${esc(S.user.nip)||'-'}</b></div><div class="kv"><span>Jenis PTK</span><b>${esc(S.user.jenisPTK)}</b></div><div class="kv"><span>Status</span><b>${esc(S.user.status)}</b></div><div class="kv"><span>Username</span><b>${esc(S.user.username)}</b></div></div>`;
@@ -1146,6 +1198,7 @@ PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
   const save=async o=>{try{S.st=await api('saveSettings',{s:o});brand();buildShell();$$('.nv').forEach(n=>n.classList.toggle('on',n.dataset.p==='set'));toast('Pengaturan disimpan')}catch(e){toast(e.message,'err')}};
   $('#sv1').onclick=()=>save({NamaSekolah:$('#sNama').value.trim(),Alamat:$('#sAl').value.trim(),LogoURL:$('#sLogo').value.trim(),TahunAjaran:$('#sTa').value.trim(),Semester:$('#sSm').value.trim(),Kota:$('#sKota').value.trim(),KepalaSekolah:$('#sKs').value.trim(),NIPKepsek:$('#sNk').value.trim()});
   $('#sv2').onclick=()=>{const hk=$$('.hk').filter(x=>x.checked).map(x=>x.value);if(!hk.length)return toast('Pilih minimal satu hari kerja','err');const jmI=$$('.jmI'),jpI=$$('.jpI');if(jmI.some(x=>!x.value)||jpI.some(x=>!x.value))return toast('Jam masuk dan jam pulang semua Jenis PTK wajib diisi','err');const tt=$('#sTT').value.trim();if(!/^\d+$/.test(tt)||+tt>60)return toast('Toleransi terlambat harus angka 0 - 60 menit','err');const o={ToleransiJam:String($('#sTol').value||3),ToleransiTerlambat:tt,HariKerja:hk.join(','),LiburNasional:$('#sLN').checked?'1':'0',CutiBersama:$('#sCB').checked?'1':'0'};PTK.forEach((p,i)=>{o['JamMasuk_'+SLUG[p]]=jmI[i].value;o['JamPulang_'+SLUG[p]]=jpI[i].value});o.JamMasuk=o.JamMasuk_Guru;o.JamPulang=o.JamPulang_Guru;save(o)};
+  $('#sv4').onclick=()=>save({BacaWajah:$('#sBW').checked?'1':'0'});
   $('#sv3').onclick=()=>{const la=parseFloat($('#sLa').value),ln=parseFloat($('#sLn').value),r=parseInt($('#sRad').value);if(isNaN(la)||isNaN(ln)||la<-90||la>90||ln<-180||ln>180)return toast('Koordinat tidak valid','err');if(!(r>=10))return toast('Radius minimal 10 meter','err');save({Latitude:String(la),Longitude:String(ln),RadiusMeter:String(r)})};
   if(await needLib('leaf').then(()=>true,()=>false)&&document.getElementById('pick')){const la=+s.Latitude,ln=+s.Longitude,mp=L.map('pick').setView([la,ln],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
     const mk=L.marker([la,ln],{draggable:true,icon:L.divIcon({className:'',html:'<div class="pinI"></div>',iconSize:[26,26],iconAnchor:[13,26]})}).addTo(mp),ci=L.circle([la,ln],{radius:+s.RadiusMeter,color:'#1a6fe8',fillOpacity:.12}).addTo(mp);
@@ -1158,7 +1211,7 @@ PAGES.set=async()=>{const a=S.user.role==='Admin',s=S.st;let h='';
 
 /* ================= MOCK / PREVIEW (DATA DUMMY) ================= */
 const MD=(()=>{let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
-  const st={NamaSekolah:'SMP Negeri 1 Bandar Lampung',Alamat:'Bandar Lampung, Provinsi Lampung',LogoURL:DEF_LOGO,TahunAjaran:'2026/2027',Semester:'1 (Ganjil)',JamMasuk:'07:00',JamPulang:'15:00',JamMasuk_Tendik2:'07:30',JamPulang_Tendik2:'15:30',JamMasuk_Tendik3:'08:00',JamPulang_Tendik3:'16:00',ToleransiJam:'3',ToleransiTerlambat:'10',HariKerja:'1,2,3,4,5',LiburNasional:'1',CutiBersama:'1',Latitude:'-5.4294',Longitude:'105.2625',RadiusMeter:'150',KepalaSekolah:'Nama Kepala Sekolah, M.Pd',NIPKepsek:'-',Kota:'Bandar Lampung'};
+  const st={NamaSekolah:'SMP Negeri 1 Bandar Lampung',Alamat:'Bandar Lampung, Provinsi Lampung',LogoURL:DEF_LOGO,TahunAjaran:'2026/2027',Semester:'1 (Ganjil)',JamMasuk:'07:00',JamPulang:'15:00',JamMasuk_Tendik2:'07:30',JamPulang_Tendik2:'15:30',JamMasuk_Tendik3:'08:00',JamPulang_Tendik3:'16:00',ToleransiJam:'3',ToleransiTerlambat:'10',HariKerja:'1,2,3,4,5',LiburNasional:'1',CutiBersama:'1',BacaWajah:'1',Latitude:'-5.4294',Longitude:'105.2625',RadiusMeter:'150',KepalaSekolah:'Nama Kepala Sekolah, M.Pd',NIPKepsek:'-',Kota:'Bandar Lampung'};
   const nm=['Budi Santoso, S.Pd','Siti Nurhaliza, S.Pd','Andi Pratama, S.Kom','Rina Agustina, M.Pd','Dewi Lestari, S.Pd','Hendra Wijaya, S.Si','Ani Rahmawati, S.E','Joko Susilo, S.Pd','Maya Sari, S.Pd','Rudi Hartono','Lina Marlina','Agus Setiawan'];
   const sts=['PNS','PNS','PPPK','PNS','PPPK Paruh Waktu','Guru Honor Sekolah','Tenaga Honor Sekolah','PNS','PPPK','Tenaga Honor Sekolah','Tenaga Honor Sekolah','Guru Honor Sekolah'];
   const pt=['Guru','Guru','Guru','Guru','Guru','Guru','Tenaga Kependidikan','Guru','Guru','Tenaga Kependidikan 2','Tenaga Kependidikan 3','Kepala Sekolah'];
@@ -1204,7 +1257,7 @@ function MOCK(a,p){const me=()=>{const u=MD.peg.find(x=>'mock-'+x.id===S.token);
   case 'listLibur':me();return MD.libur.map(l=>Object.assign({},l,{src:'manual'})).concat(mNas().filter(n=>!MD.libur.some(l=>l.tgl===n.tgl)).map(n=>Object.assign({id:''},n))).sort((x,y)=>x.tgl.localeCompare(y.tgl));
   case 'saveLibur':adm();for(let d=p.from;d<=p.to;d=addD(d,1))if(!MD.libur.some(l=>l.tgl===d))MD.libur.push({id:'l'+d,tgl:d,ket:p.ket});return true;
   case 'deleteLibur':adm();MD.libur.splice(MD.libur.findIndex(l=>l.id===p.id),1);return true;
-  case 'myToday':{const u=me();return{rec:MD.pres.find(x=>x.pid===u.id&&x.tgl===td)||null,izin:MD.izin.find(x=>x.pid===u.id&&x.tgl===td)||null,libur:mLib(td),workday:mWork(td)}}
+  case 'myToday':{const u=me();return{rec:MD.pres.find(x=>x.pid===u.id&&x.tgl===td)||null,izin:MD.izin.find(x=>x.pid===u.id&&x.tgl===td)||null,libur:mLib(td),workday:mWork(td),baca:MD.st.BacaWajah||'1'}}
   case 'enrollFace':if(me().face)throw new Error('Wajah sudah terdaftar. Hubungi admin untuk mereset.');me().face=true;return true;
   case 'submitPresensi':{const u=me(),w=wib(),nm=toMin(w.time.slice(0,5)),tol=st.ToleransiJam*60,jm=toMin(jamOf(u.ptk,st).m),jp=toMin(jamOf(u.ptk,st).p);
     if(!mWork(td))throw new Error('Hari ini bukan hari kerja / libur');if(MD.izin.some(x=>x.pid===u.id&&x.tgl===td))throw new Error('Anda tercatat izin/sakit/dinas luar hari ini');

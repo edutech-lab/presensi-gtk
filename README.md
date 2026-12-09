@@ -11,15 +11,43 @@ presensi-gtk/
 ├── sw.js                       # service worker (hanya menyimpan kerangka aplikasi)
 ├── icons/                      # ikon aplikasi presensi (192, 512, maskable, iOS)
 ├── assets/                     # gambar kop surat untuk cetak rekap
+│   └── suara/                  # rekaman suara presensi: datang-pagi.mp3, terlambat.mp3, presensi-pulang.mp3
 ├── vercel.json                 # header cache dan keamanan untuk Vercel
 ├── _headers                    # header keamanan dasar + PWA untuk Cloudflare
 ├── .gitignore
 ├── README.md
 └── supabase/
-    └── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional
+    ├── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional (instalasi baru)
+    └── Update_v28.sql          # pembaruan untuk database yang sudah terpasang (pengaturan Baca ID wajah)
 ```
 
-## Pembaruan versi ini: penyesuaian tampilan HP
+## Pembaruan versi ini: suara rekaman dan pengaturan Baca ID wajah
+
+**Suara presensi.** Setelah presensi berhasil, aplikasi memutar rekaman di `assets/suara/`:
+
+| Kejadian | Berkas |
+|---|---|
+| Presensi masuk tepat waktu (termasuk status Toleransi) | `datang-pagi.mp3` |
+| Presensi masuk terlambat | `terlambat.mp3` |
+| Presensi pulang (tepat waktu maupun lebih awal) | `presensi-pulang.mp3` |
+
+Presensi yang gagal tetap memakai nada dan suara bawaan perangkat, karena tidak ada rekaman untuk itu. Bila berkas rekaman gagal dimuat, aplikasi juga kembali ke nada dan suara bawaan. Untuk mengganti suara, timpa berkas dengan nama yang sama (atau ubah daftar `SUARA` di `index.html`). Rekaman ikut disimpan di cache perangkat sehingga bisa diputar tanpa internet.
+
+**Pengaturan Baca ID wajah** (admin: Pengaturan > Verifikasi Wajah Saat Presensi).
+
+- **Aktif (bawaan, sama seperti sebelumnya):** presensi mencocokkan wajah dengan data wajah yang sudah didaftarkan pegawai.
+- **Nonaktif:** pegawai tidak perlu mendaftarkan wajah. Kamera mengambil selfie otomatis, foto tampil 3 detik (ada tombol Ulangi foto), lalu presensi tersimpan. Model pengenalan wajah tidak diunduh, jadi lebih ringan di HP berkamera kurang jelas.
+- Di kedua mode, lokasi (radius), jam presensi, hari kerja, dan izin tetap diperiksa server. Di mode nonaktif, foto selfie wajib berhasil tersimpan; bila gagal diunggah, presensi ditolak.
+- Mode nonaktif tidak bisa membedakan orang yang berfoto. Foto selfie tersimpan di Supabase Storage (bucket `gtk-foto`) sebagai bukti bila perlu diperiksa.
+- Perubahan pengaturan berlaku pada pegawai saat halaman Presensi dibuka berikutnya.
+
+**Yang perlu dilakukan:**
+
+1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v28.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
+2. Unggah ulang seluruh isi proyek, termasuk folder `assets/suara/`.
+3. Perubahan lain: `sw.js` naik ke `gtk-shell-v16`; foto presensi kini mempertahankan rasio kamera (sebelumnya selalu dipaksa 4:3).
+
+## Pembaruan sebelumnya: penyesuaian tampilan HP
 
 Berlaku hanya di layar HP (lebar 640 px ke bawah); tampilan laptop dan tablet tidak berubah.
 

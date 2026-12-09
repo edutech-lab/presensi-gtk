@@ -84,7 +84,7 @@ insert into pengaturan(kunci,nilai) values
  ('TahunAjaran','2026/2027'),('Semester','1 (Ganjil)'),('JamMasuk','07:00'),('JamPulang','15:00'),
  ('ToleransiJam','3'),('ToleransiTerlambat','10'),('HariKerja','1,2,3,4,5'),('Latitude','-5.4294'),('Longitude','105.2625'),
  ('RadiusMeter','150'),('KepalaSekolah','Nama Kepala Sekolah, M.Pd'),('NIPKepsek','-'),('Kota','Bandar Lampung'),
- ('LiburNasional','1'),('CutiBersama','1')
+ ('LiburNasional','1'),('CutiBersama','1'),('BacaWajah','1')
 on conflict (kunci) do nothing;
 
 -- ---------- DATA LIBUR NASIONAL & CUTI BERSAMA ----------
@@ -200,7 +200,7 @@ create or replace function _hav(a float8,b float8,c float8,d float8) returns flo
   select 2*6371000*asin(sqrt(power(sin(radians(c-a)/2),2)+cos(radians(a))*cos(radians(c))*power(sin(radians(d-b)/2),2))) $$;
 create or replace function _set() returns jsonb language sql stable as $$
   select coalesce(jsonb_object_agg(kunci,nilai),'{}'::jsonb) from pengaturan
-  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota')
+  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah')
      or kunci ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' $$;
 create or replace function _uobj(r pegawai) returns jsonb language sql stable as $$
   select jsonb_build_object('id',r.id,'nama',r.nama,'username',r.username,'role','Pegawai','jenisPTK',r.jenis_ptk,'status',r.status_kepegawaian,'nip',r.nip,'face',r.face is not null) $$;
@@ -372,6 +372,7 @@ begin
     if o ? 'HariKerja' and o->>'HariKerja' !~ '^[0-6](,[0-6])*$' then raise exception 'Hari kerja tidak valid'; end if;
     if o ? 'LiburNasional' and o->>'LiburNasional' not in ('0','1') then raise exception 'Pengaturan libur nasional tidak valid'; end if;
     if o ? 'CutiBersama' and o->>'CutiBersama' not in ('0','1') then raise exception 'Pengaturan cuti bersama tidak valid'; end if;
+    if o ? 'BacaWajah' and o->>'BacaWajah' not in ('0','1') then raise exception 'Pengaturan baca ID wajah tidak valid'; end if;
     if o ? 'Latitude' and not coalesce(case when o->>'Latitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Latitude')::float8)<=90 end,false) then raise exception 'Latitude tidak valid'; end if;
     if o ? 'Longitude' and not coalesce(case when o->>'Longitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Longitude')::float8)<=180 end,false) then raise exception 'Longitude tidak valid'; end if;
     if o ? 'RadiusMeter' and not coalesce(case when o->>'RadiusMeter' ~ '^\d+(\.\d+)?$' then (o->>'RadiusMeter')::float8>=10 end,false) then raise exception 'Radius minimal 10 meter'; end if;
@@ -379,7 +380,7 @@ begin
       if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' and o->>k !~ '^([01]\d|2[0-3]):[0-5]\d$' then raise exception 'Format jam salah'; end if;
     end loop;
     for k in select jsonb_object_keys(o) loop
-      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota']) then
+      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah']) then
         insert into pengaturan(kunci,nilai) values(k,trim(coalesce(o->>k,''))) on conflict (kunci) do update set nilai=excluded.nilai;
       end if;
     end loop;
@@ -412,7 +413,7 @@ begin
     select * into z from izin where pegawai_id=u.id and tanggal=td;
     return jsonb_build_object('rec',case when r.id is null then null else _pres(r) end,
       'izin',case when z.id is null then null else jsonb_build_object('jenis',z.jenis,'ket',z.keterangan) end,
-      'libur',coalesce(_libur_ket(td),''),'workday',_work(td));
+      'libur',coalesce(_libur_ket(td),''),'workday',_work(td),'baca',coalesce(_cfg('BacaWajah'),'1'));
 
   elsif a='enrollFace' then
     if u.face is not null then raise exception 'Wajah sudah terdaftar. Hubungi admin untuk mereset data wajah.'; end if;
@@ -433,13 +434,19 @@ begin
     if ds>_cfg('RadiusMeter')::float8 then
       raise exception 'Di luar jangkauan: % m dari titik lokasi (maks % m)',round(ds),_cfg('RadiusMeter'); end if;
     select * into x from pegawai where id=u.id;
-    if x.face is null then raise exception 'Wajah belum terdaftar. Daftarkan wajah terlebih dahulu.'; end if;
-    if coalesce(jsonb_typeof(p->'desc'),'')<>'array' or jsonb_array_length(p->'desc')<>128 then
-      raise exception 'Wajah tidak terdeteksi. Hadapkan wajah ke kamera.'; end if;
-    select sqrt(sum(power(a1.val::float8-a2.val::float8,2))) into fd
-      from jsonb_array_elements_text(x.face) with ordinality a1(val,ord)
-      join jsonb_array_elements_text(p->'desc') with ordinality a2(val,ord) using (ord);
-    if fd>0.55 then raise exception 'Wajah tidak cocok dengan data yang terdaftar.'; end if;
+    if coalesce(_cfg('BacaWajah'),'1')<>'0' then
+      -- mode ID wajah (bawaan): wajah harus terdaftar dan cocok
+      if x.face is null then raise exception 'Wajah belum terdaftar. Daftarkan wajah terlebih dahulu.'; end if;
+      if coalesce(jsonb_typeof(p->'desc'),'')<>'array' or jsonb_array_length(p->'desc')<>128 then
+        raise exception 'Wajah tidak terdeteksi. Hadapkan wajah ke kamera.'; end if;
+      select sqrt(sum(power(a1.val::float8-a2.val::float8,2))) into fd
+        from jsonb_array_elements_text(x.face) with ordinality a1(val,ord)
+        join jsonb_array_elements_text(p->'desc') with ordinality a2(val,ord) using (ord);
+      if fd>0.55 then raise exception 'Wajah tidak cocok dengan data yang terdaftar.'; end if;
+    elsif coalesce(p->>'photo','') !~ '^https?://' then
+      -- mode tanpa baca ID wajah: tidak ada pencocokan, tetapi foto selfie wajib tersimpan sebagai bukti
+      raise exception 'Foto selfie gagal tersimpan. Periksa koneksi internet lalu ulangi presensi.';
+    end if;
     tol:=(_cfg('ToleransiJam')::numeric*60)::int; jm:=_tomin(_jam(x.jenis_ptk,'Masuk')); jp:=_tomin(_jam(x.jenis_ptk,'Pulang')); nm:=_tomin(nw);
     insert into presensi(tanggal,pegawai_id,nip,nama) values(td,u.id,u.nip,u.nama) on conflict (tanggal,pegawai_id) do nothing;
     select * into r from presensi where tanggal=td and pegawai_id=u.id for update;
