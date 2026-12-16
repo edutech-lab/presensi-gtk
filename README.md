@@ -18,7 +18,7 @@ presensi-gtk/
 ├── README.md
 └── supabase/
     ├── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional (instalasi baru)
-    └── Update_v29.sql          # pembaruan untuk database yang sudah terpasang (Baca ID wajah + Batas jarak presensi)
+    └── Update_v32.sql          # pembaruan untuk database yang sudah terpasang (Baca ID wajah + Batas jarak presensi)
 ```
 
 ## Pembaruan versi ini: pengaturan batas jarak presensi
@@ -26,12 +26,13 @@ Di Pengaturan (admin) ada kartu baru **Batas Jarak Presensi**, di bawah kartu Ve
 
 - **Aktif (bawaan, perilaku lama):** presensi hanya bisa di dalam radius lokasi. Di luar radius, presensi ditolak.
 - **Nonaktif:** pegawai boleh presensi dari luar radius, tetapi wajib mengisi keterangan (minimal 5 karakter). Kolom keterangan muncul otomatis di halaman Presensi saat pegawai berada di luar radius.
-- Jarak tetap dicatat di kedua mode. Keterangan tersimpan per presensi (kolom `ket_masuk` dan `ket_pulang`) dan tampil di Rekap dan hasil ekspor pada kolom Keterangan, dengan awalan "Di luar lokasi".
+- Jarak tetap dicatat di kedua mode. Setiap presensi masuk dan pulang dari luar radius wajib diisi keterangan (tersimpan di kolom `ket_masuk` dan `ket_pulang`).
+- Di Rekap: kolom **Ket. Masuk** atau **Ket. Pulang** menampilkan label "Luar Lokasi" dengan jarak (misalnya 628 m) di baris kedua. Kolom **Keterangan** menampilkan satu alasan saja (alasan saat masuk, atau saat pulang bila masuk tidak di luar lokasi). Di Excel dan Print A4 kolom status ditulis "Luar Lokasi (628 m)".
 - Pemeriksaan dilakukan di server (fungsi `api`, aksi `submitPresensi`), bukan hanya di tampilan. Jam presensi, izin, dan verifikasi wajah atau selfie tetap diperiksa.
 
 **Yang perlu dilakukan:**
 
-1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v29.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Berkas ini sudah mencakup v28, jadi `Update_v28.sql` tidak ada lagi. Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
+1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v32.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Berkas ini sudah mencakup v28, jadi `Update_v28.sql` tidak ada lagi. Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
 2. Unggah ulang `index.html` dan `sw.js` (naik ke `gtk-shell-v19`) ke repositori, lalu tunggu Vercel/Cloudflare selesai deploy.
 3. Buka Pengaturan sebagai admin, atur sakelar, lalu tekan **Simpan Jarak**. Pegawai melihat perubahan saat membuka halaman Presensi berikutnya.
 

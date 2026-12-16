@@ -224,7 +224,8 @@ create or replace function _rows(f date, t date, ids text[]) returns jsonb langu
     'pulang',coalesce(r.jam_pulang,''),'stPulang',coalesce(r.status_pulang,''),'awal',coalesce(r.menit_awal,0),
     'ket',case when r.id is not null then coalesce(r.keterangan,'') else coalesce(z.keterangan,'') end,
     'st',case when r.id is not null then 'Hadir' when z.id is not null then z.jenis when g.x::date=td.d then 'Belum' else 'Alpa' end,
-    'ketLokasi',case when r.id is null then '' else concat_ws(' | ',nullif('Masuk: '||coalesce(r.ket_masuk,''),'Masuk: '),nullif('Pulang: '||coalesce(r.ket_pulang,''),'Pulang: ')) end,
+    'ketLokasi',coalesce(nullif(r.ket_masuk,''),nullif(r.ket_pulang,''),''),
+    'jarakLuarMasuk',case when coalesce(r.ket_masuk,'')<>'' then r.jarak_masuk end,'jarakLuarPulang',case when coalesce(r.ket_pulang,'')<>'' then r.jarak_pulang end,
     'recId',coalesce(r.id,''),'fotoMasuk',coalesce(r.foto_masuk,''),'fotoPulang',coalesce(r.foto_pulang,''))),'[]'::jsonb)
   from td, generate_series(f::timestamp, least(t,td.d)::timestamp, interval '1 day') g(x)
   cross join pegawai p
