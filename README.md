@@ -18,10 +18,24 @@ presensi-gtk/
 ├── README.md
 └── supabase/
     ├── Supabase_Setup.sql      # skema database, fungsi, RLS, bucket storage, data libur nasional (instalasi baru)
-    └── Update_v28.sql          # pembaruan untuk database yang sudah terpasang (pengaturan Baca ID wajah)
+    └── Update_v29.sql          # pembaruan untuk database yang sudah terpasang (Baca ID wajah + Batas jarak presensi)
 ```
 
-## Pembaruan versi ini: selfie dengan hitung mundur dan konfirmasi
+## Pembaruan versi ini: pengaturan batas jarak presensi
+Di Pengaturan (admin) ada kartu baru **Batas Jarak Presensi**, di bawah kartu Verifikasi Wajah.
+
+- **Aktif (bawaan, perilaku lama):** presensi hanya bisa di dalam radius lokasi. Di luar radius, presensi ditolak.
+- **Nonaktif:** pegawai boleh presensi dari luar radius, tetapi wajib mengisi keterangan (minimal 5 karakter). Kolom keterangan muncul otomatis di halaman Presensi saat pegawai berada di luar radius.
+- Jarak tetap dicatat di kedua mode. Keterangan tersimpan per presensi (kolom `ket_masuk` dan `ket_pulang`) dan tampil di Rekap dan hasil ekspor pada kolom Keterangan, dengan awalan "Di luar lokasi".
+- Pemeriksaan dilakukan di server (fungsi `api`, aksi `submitPresensi`), bukan hanya di tampilan. Jam presensi, izin, dan verifikasi wajah atau selfie tetap diperiksa.
+
+**Yang perlu dilakukan:**
+
+1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v29.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Berkas ini sudah mencakup v28, jadi `Update_v28.sql` tidak ada lagi. Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
+2. Unggah ulang `index.html` dan `sw.js` (naik ke `gtk-shell-v19`) ke repositori, lalu tunggu Vercel/Cloudflare selesai deploy.
+3. Buka Pengaturan sebagai admin, atur sakelar, lalu tekan **Simpan Jarak**. Pegawai melihat perubahan saat membuka halaman Presensi berikutnya.
+
+## Pembaruan sebelumnya: selfie dengan hitung mundur dan konfirmasi
 
 Berlaku saat admin menonaktifkan **Baca ID wajah** (mode selfie). Mode Aktif tidak berubah. Tidak ada perubahan database.
 
@@ -30,45 +44,6 @@ Berlaku saat admin menonaktifkan **Baca ID wajah** (mode selfie). Mode Aktif tid
 - Lokasi (radius), jam presensi, hari kerja, dan izin tetap diperiksa server. Foto selfie wajib berhasil tersimpan; bila gagal diunggah, presensi ditolak dan pegawai bisa mengulang.
 - Teks petunjuk di halaman Presensi, kartu Ketentuan Presensi, dan penjelasan Nonaktif di Pengaturan sudah disesuaikan.
 - `sw.js` naik ke `gtk-shell-v18`.
-
-**Yang perlu dilakukan:** unggah ulang `index.html`, `sw.js`, dan `README.md`. Bila alur lama masih muncul di HP, tutup dan buka ulang aplikasi sekali.
-
-## Pembaruan sebelumnya: tampilan Pengaturan modern
-
-Hanya tampilan halaman **Pengaturan** (`index.html`) yang berubah. Tidak ada perubahan database, jadi tidak ada SQL baru yang perlu dijalankan.
-
-- **Verifikasi Wajah:** checkbox lama diganti saklar (toggle) on/off. Penjelasan **Aktif** dan **Nonaktif** kini dipisah menjadi dua kotak berbeda baris; kotak yang sedang dipakai diberi garis biru dan label "Dipakai sekarang", dan berubah langsung saat saklar digeser. Perubahan tetap baru berlaku setelah tombol Simpan Verifikasi ditekan.
-- **Tata letak:** setiap bagian menjadi kartu dengan judul, keterangan singkat, dan tombol Simpan di bagian bawah kartu. Di laptop: Profil Sekolah dan Verifikasi Wajah berdampingan; Jam Kerja dibagi dua kolom (tabel jam dan toleransi di kiri, hari kerja dan libur otomatis di kanan); Lokasi Presensi menampilkan peta di kiri dan isian koordinat/radius di kanan. Di HP semua kartu tersusun satu kolom dan tabel jam kerja muat tanpa digeser.
-- **Hari kerja** kini berupa tombol pil yang bisa diketuk, dan **Ikuti libur nasional / cuti bersama** memakai saklar. Fungsi dan nilai yang disimpan tidak berubah.
-- `sw.js` naik ke `gtk-shell-v17` supaya perangkat pengguna mengambil tampilan baru.
-
-**Yang perlu dilakukan:** unggah ulang `index.html` dan `sw.js` (atau seluruh isi proyek). Bila tampilan lama masih muncul, tutup dan buka ulang aplikasi sekali.
-
-## Pembaruan sebelumnya: suara rekaman dan pengaturan Baca ID wajah (alur selfie di bagian ini sudah digantikan pembaruan di atas)
-
-**Suara presensi.** Setelah presensi berhasil, aplikasi memutar rekaman di `assets/suara/`:
-
-| Kejadian | Berkas |
-|---|---|
-| Presensi masuk tepat waktu (termasuk status Toleransi) | `datang-pagi.mp3` |
-| Presensi masuk terlambat | `terlambat.mp3` |
-| Presensi pulang (tepat waktu maupun lebih awal) | `presensi-pulang.mp3` |
-
-Presensi yang gagal tetap memakai nada dan suara bawaan perangkat, karena tidak ada rekaman untuk itu. Bila berkas rekaman gagal dimuat, aplikasi juga kembali ke nada dan suara bawaan. Untuk mengganti suara, timpa berkas dengan nama yang sama (atau ubah daftar `SUARA` di `index.html`). Rekaman ikut disimpan di cache perangkat sehingga bisa diputar tanpa internet.
-
-**Pengaturan Baca ID wajah** (admin: Pengaturan > Verifikasi Wajah Saat Presensi).
-
-- **Aktif (bawaan, sama seperti sebelumnya):** presensi mencocokkan wajah dengan data wajah yang sudah didaftarkan pegawai.
-- **Nonaktif:** pegawai tidak perlu mendaftarkan wajah. Kamera menghitung mundur 3 detik lalu mengambil selfie; presensi tersimpan setelah pegawai menekan Simpan presensi (ada tombol Ulangi foto). Model pengenalan wajah tidak diunduh, jadi lebih ringan di HP berkamera kurang jelas.
-- Di kedua mode, lokasi (radius), jam presensi, hari kerja, dan izin tetap diperiksa server. Di mode nonaktif, foto selfie wajib berhasil tersimpan; bila gagal diunggah, presensi ditolak.
-- Mode nonaktif tidak bisa membedakan orang yang berfoto. Foto selfie tersimpan di Supabase Storage (bucket `gtk-foto`) sebagai bukti bila perlu diperiksa.
-- Perubahan pengaturan berlaku pada pegawai saat halaman Presensi dibuka berikutnya.
-
-**Yang perlu dilakukan:**
-
-1. Database yang sudah terpasang: jalankan seluruh isi `supabase/Update_v28.sql` di Supabase > SQL Editor > Run (aman diulang; data tidak berubah). Instalasi baru cukup menjalankan `Supabase_Setup.sql`.
-2. Unggah ulang seluruh isi proyek, termasuk folder `assets/suara/`.
-3. Perubahan lain: `sw.js` naik ke `gtk-shell-v16` (kini v17); foto presensi kini mempertahankan rasio kamera (sebelumnya selalu dipaksa 4:3).
 
 ## Pembaruan sebelumnya: penyesuaian tampilan HP
 

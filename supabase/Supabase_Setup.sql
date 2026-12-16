@@ -34,7 +34,9 @@ create table if not exists presensi(
   tanggal date not null, pegawai_id text not null, nip text not null default '', nama text not null default '',
   jam_masuk text, status_masuk text, menit_terlambat int, lat_masuk float8, lng_masuk float8, jarak_masuk int, foto_masuk text,
   jam_pulang text, status_pulang text, menit_awal int, lat_pulang float8, lng_pulang float8, jarak_pulang int, foto_pulang text,
-  keterangan text, unique(tanggal,pegawai_id));
+  keterangan text, ket_masuk text, ket_pulang text, unique(tanggal,pegawai_id));
+alter table presensi add column if not exists ket_masuk text;
+alter table presensi add column if not exists ket_pulang text;
 create index if not exists presensi_tgl_idx on presensi(tanggal);
 
 create table if not exists izin(
@@ -84,7 +86,7 @@ insert into pengaturan(kunci,nilai) values
  ('TahunAjaran','2026/2027'),('Semester','1 (Ganjil)'),('JamMasuk','07:00'),('JamPulang','15:00'),
  ('ToleransiJam','3'),('ToleransiTerlambat','10'),('HariKerja','1,2,3,4,5'),('Latitude','-5.4294'),('Longitude','105.2625'),
  ('RadiusMeter','150'),('KepalaSekolah','Nama Kepala Sekolah, M.Pd'),('NIPKepsek','-'),('Kota','Bandar Lampung'),
- ('LiburNasional','1'),('CutiBersama','1'),('BacaWajah','1')
+ ('LiburNasional','1'),('CutiBersama','1'),('BacaWajah','1'),('BatasJarak','1')
 on conflict (kunci) do nothing;
 
 -- ---------- DATA LIBUR NASIONAL & CUTI BERSAMA ----------
@@ -200,7 +202,7 @@ create or replace function _hav(a float8,b float8,c float8,d float8) returns flo
   select 2*6371000*asin(sqrt(power(sin(radians(c-a)/2),2)+cos(radians(a))*cos(radians(c))*power(sin(radians(d-b)/2),2))) $$;
 create or replace function _set() returns jsonb language sql stable as $$
   select coalesce(jsonb_object_agg(kunci,nilai),'{}'::jsonb) from pengaturan
-  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah')
+  where kunci in ('NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah','BatasJarak')
      or kunci ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' $$;
 create or replace function _uobj(r pegawai) returns jsonb language sql stable as $$
   select jsonb_build_object('id',r.id,'nama',r.nama,'username',r.username,'role','Pegawai','jenisPTK',r.jenis_ptk,'status',r.status_kepegawaian,'nip',r.nip,'face',r.face is not null) $$;
@@ -211,7 +213,7 @@ create or replace function _pres(r presensi) returns jsonb language sql stable a
   select jsonb_build_object('id',r.id,'tgl',r.tanggal::text,'pid',r.pegawai_id,'nip',r.nip,'nama',r.nama,
     'masuk',coalesce(r.jam_masuk,''),'stMasuk',coalesce(r.status_masuk,''),'telat',coalesce(r.menit_terlambat,0),'jarakMasuk',r.jarak_masuk,'fotoMasuk',coalesce(r.foto_masuk,''),
     'pulang',coalesce(r.jam_pulang,''),'stPulang',coalesce(r.status_pulang,''),'awal',coalesce(r.menit_awal,0),'jarakPulang',r.jarak_pulang,'fotoPulang',coalesce(r.foto_pulang,''),
-    'ket',coalesce(r.keterangan,'')) $$;
+    'ket',coalesce(r.keterangan,''),'ketMasuk',coalesce(r.ket_masuk,''),'ketPulang',coalesce(r.ket_pulang,'')) $$;
 
 -- baris rekap per pegawai per hari (hari kerja, tidak libur, <= hari ini)
 create or replace function _rows(f date, t date, ids text[]) returns jsonb language sql stable as $$
@@ -222,6 +224,7 @@ create or replace function _rows(f date, t date, ids text[]) returns jsonb langu
     'pulang',coalesce(r.jam_pulang,''),'stPulang',coalesce(r.status_pulang,''),'awal',coalesce(r.menit_awal,0),
     'ket',case when r.id is not null then coalesce(r.keterangan,'') else coalesce(z.keterangan,'') end,
     'st',case when r.id is not null then 'Hadir' when z.id is not null then z.jenis when g.x::date=td.d then 'Belum' else 'Alpa' end,
+    'ketLokasi',case when r.id is null then '' else concat_ws(' | ',nullif('Masuk: '||coalesce(r.ket_masuk,''),'Masuk: '),nullif('Pulang: '||coalesce(r.ket_pulang,''),'Pulang: ')) end,
     'recId',coalesce(r.id,''),'fotoMasuk',coalesce(r.foto_masuk,''),'fotoPulang',coalesce(r.foto_pulang,''))),'[]'::jsonb)
   from td, generate_series(f::timestamp, least(t,td.d)::timestamp, interval '1 day') g(x)
   cross join pegawai p
@@ -373,6 +376,7 @@ begin
     if o ? 'LiburNasional' and o->>'LiburNasional' not in ('0','1') then raise exception 'Pengaturan libur nasional tidak valid'; end if;
     if o ? 'CutiBersama' and o->>'CutiBersama' not in ('0','1') then raise exception 'Pengaturan cuti bersama tidak valid'; end if;
     if o ? 'BacaWajah' and o->>'BacaWajah' not in ('0','1') then raise exception 'Pengaturan baca ID wajah tidak valid'; end if;
+    if o ? 'BatasJarak' and o->>'BatasJarak' not in ('0','1') then raise exception 'Pengaturan batas jarak tidak valid'; end if;
     if o ? 'Latitude' and not coalesce(case when o->>'Latitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Latitude')::float8)<=90 end,false) then raise exception 'Latitude tidak valid'; end if;
     if o ? 'Longitude' and not coalesce(case when o->>'Longitude' ~ '^-?\d+(\.\d+)?$' then abs((o->>'Longitude')::float8)<=180 end,false) then raise exception 'Longitude tidak valid'; end if;
     if o ? 'RadiusMeter' and not coalesce(case when o->>'RadiusMeter' ~ '^\d+(\.\d+)?$' then (o->>'RadiusMeter')::float8>=10 end,false) then raise exception 'Radius minimal 10 meter'; end if;
@@ -380,7 +384,7 @@ begin
       if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' and o->>k !~ '^([01]\d|2[0-3]):[0-5]\d$' then raise exception 'Format jam salah'; end if;
     end loop;
     for k in select jsonb_object_keys(o) loop
-      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah']) then
+      if k ~ '^Jam(Masuk|Pulang)_(KS|Guru|Tendik|Tendik2|Tendik3)$' or k = any(array['NamaSekolah','Alamat','LogoURL','TahunAjaran','Semester','JamMasuk','JamPulang','ToleransiJam','ToleransiTerlambat','HariKerja','LiburNasional','CutiBersama','Latitude','Longitude','RadiusMeter','KepalaSekolah','NIPKepsek','Kota','BacaWajah','BatasJarak']) then
         insert into pengaturan(kunci,nilai) values(k,trim(coalesce(o->>k,''))) on conflict (kunci) do update set nilai=excluded.nilai;
       end if;
     end loop;
@@ -413,7 +417,7 @@ begin
     select * into z from izin where pegawai_id=u.id and tanggal=td;
     return jsonb_build_object('rec',case when r.id is null then null else _pres(r) end,
       'izin',case when z.id is null then null else jsonb_build_object('jenis',z.jenis,'ket',z.keterangan) end,
-      'libur',coalesce(_libur_ket(td),''),'workday',_work(td),'baca',coalesce(_cfg('BacaWajah'),'1'));
+      'libur',coalesce(_libur_ket(td),''),'workday',_work(td),'baca',coalesce(_cfg('BacaWajah'),'1'),'batas',coalesce(_cfg('BatasJarak'),'1'));
 
   elsif a='enrollFace' then
     if u.face is not null then raise exception 'Wajah sudah terdaftar. Hubungi admin untuk mereset data wajah.'; end if;
@@ -431,8 +435,15 @@ begin
     if found then raise exception 'Hari ini Anda tercatat: %',z.jenis; end if;
     if p->>'lat' is null or p->>'lng' is null then raise exception 'Lokasi GPS tidak terbaca. Aktifkan GPS dan izinkan akses lokasi.'; end if;
     ds:=_hav((p->>'lat')::float8,(p->>'lng')::float8,_cfg('Latitude')::float8,_cfg('Longitude')::float8);
+    lm:='';
     if ds>_cfg('RadiusMeter')::float8 then
-      raise exception 'Di luar jangkauan: % m dari titik lokasi (maks % m)',round(ds),_cfg('RadiusMeter'); end if;
+      if coalesce(_cfg('BatasJarak'),'1')<>'0' then
+        raise exception 'Di luar jangkauan: % m dari titik lokasi (maks % m)',round(ds),_cfg('RadiusMeter'); end if;
+      -- batas jarak nonaktif: boleh di luar radius, tetapi keterangan wajib diisi
+      lm:=left(trim(coalesce(p->>'ket','')),200);
+      if length(lm)<5 then
+        raise exception 'Anda di luar radius presensi (% m). Isi keterangan minimal 5 karakter.',round(ds); end if;
+    end if;
     select * into x from pegawai where id=u.id;
     if coalesce(_cfg('BacaWajah'),'1')<>'0' then
       -- mode ID wajah (bawaan): wajah harus terdaftar dan cocok
@@ -454,13 +465,13 @@ begin
       if r.jam_masuk is not null then raise exception 'Anda sudah presensi masuk hari ini'; end if;
       if nm<jm-tol or nm>jm+tol then raise exception 'Presensi masuk dibuka pukul % - % WIB',_hm(jm-tol),_hm(jm+tol); end if;
       update presensi set jam_masuk=nw,status_masuk=case when nm>jm+_tt() then 'Terlambat' when nm>jm then 'Toleransi' else 'Tepat Waktu' end,menit_terlambat=case when nm>jm+_tt() then nm-jm else 0 end,
-        lat_masuk=(p->>'lat')::float8,lng_masuk=(p->>'lng')::float8,jarak_masuk=round(ds),foto_masuk=coalesce(p->>'photo','') where id=r.id returning * into r;
+        lat_masuk=(p->>'lat')::float8,lng_masuk=(p->>'lng')::float8,jarak_masuk=round(ds),ket_masuk=lm,foto_masuk=coalesce(p->>'photo','') where id=r.id returning * into r;
       msg:='Presensi masuk berhasil pukul '||nw||' ('||r.status_masuk||')';
     else
       if r.jam_pulang is not null then raise exception 'Anda sudah presensi pulang hari ini'; end if;
       if nm<jp-tol or nm>jp+tol then raise exception 'Presensi pulang dibuka pukul % - % WIB',_hm(jp-tol),_hm(jp+tol); end if;
       update presensi set jam_pulang=nw,status_pulang=case when nm<jp then 'Pulang Lebih Awal' else 'Tepat Waktu' end,menit_awal=greatest(0,jp-nm),
-        lat_pulang=(p->>'lat')::float8,lng_pulang=(p->>'lng')::float8,jarak_pulang=round(ds),foto_pulang=coalesce(p->>'photo','') where id=r.id returning * into r;
+        lat_pulang=(p->>'lat')::float8,lng_pulang=(p->>'lng')::float8,jarak_pulang=round(ds),ket_pulang=lm,foto_pulang=coalesce(p->>'photo','') where id=r.id returning * into r;
       msg:='Presensi pulang berhasil pukul '||nw||' ('||r.status_pulang||')';
     end if;
     return jsonb_build_object('msg',msg,'rec',_pres(r));
