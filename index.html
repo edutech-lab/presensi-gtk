@@ -692,6 +692,10 @@ html,body{overscroll-behavior:none}
 #gtk.dark .mbox .mh{border-radius:10px 10px 0 0}#gtk.dark .mbox b{color:var(--tx)}
 #gtk.dark .fup{background:#060912;border-color:#263249;color:var(--tx)}
 #gtk.dark .cf i{background:#2d0f16;color:#ff8b98}
+#gtk .mxcal{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#gtk .mxcal b{text-align:center;font-size:11px;color:var(--mu);padding:4px 0}
+#gtk .mxcal div{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding:5px 0;border:1px solid var(--ln);border-radius:8px}#gtk .mxcal em{font-style:normal;font-size:12px;font-weight:700;color:var(--tx)}
+#gtk .mxcal div.off{background:#fdecc8;border-color:#f5c451}#gtk .mxcal div.off em{color:#92400e}#gtk.dark .mxcal div.off{background:#2c1f05;border-color:#5c420c}#gtk.dark .mxcal div.off em{color:#ffc94d}#gtk .mxcal div.now{border:2px solid var(--p)}
+@media(max-width:600px){#gtk .mxw.own{max-height:none;overflow:visible;border:0}#gtk .mxw.own .mxt,#gtk .mxw.own .empty{display:none}#gtk .mxw.own .mxcal{display:grid}}
 #gtk .mxl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:12px;color:var(--mu)}#gtk .mxl span{display:inline-flex;align-items:center;gap:5px}#gtk .mxk{width:18px;height:18px;border-radius:5px;background:#fdecc8;border:1px solid #f5c451}
 #gtk .mxw{overflow:auto;max-height:65vh;border:1px solid var(--ln);border-radius:12px}
 #gtk .mxt{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}#gtk .mxt th,#gtk .mxt td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:8px 4px;text-align:center;min-width:36px;background:var(--card,#fff)!important;color:var(--tx)}
@@ -1411,8 +1415,12 @@ function mxData(){const x=S.mx,today=wib().date,days=Array.from({length:x.n},(_,
   x.rows.forEach(r=>{if(x.pid&&r.pid!==x.pid)return;(p[r.pid]=p[r.pid]||{nama:r.nama,nip:r.nip,d:{}}).d[r.tgl]=r});
   return{days,off,L:Object.values(p).sort((a,b)=>a.nama.localeCompare(b.nama))}}
 function mxDraw(){const x=S.mx,w=$('#mxW');if(!w)return;const{days,off,L}=mxData();
-  if(!L.length){w.innerHTML='<div class="empty">'+'Belum ada data pada bulan ini'+'</div>';return}
-  w.innerHTML=`<table class="mxt"><thead><tr><th class="mxn">Nama Pegawai</th>${days.map(d=>`<th class="${off(d)?'off':''}" title="${esc(fdh(d))}">${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${L.map(o=>`<tr><td class="mxn"><span class="mxa">${esc(o.nama.trim().charAt(0).toUpperCase())}</span><span class="mxm" title="${esc(o.nama)}">${esc(o.nama)}</span></td>${days.map(d=>`<td class="${off(d)?'off':''}">${mxCell(o.d[d])}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  /* pegawai: di HP tabel diganti kalender 7 kolom (diatur lewat CSS) */
+  const own=S.user.role!=='Admin';w.classList.toggle('own',own);
+  const cal=own?mxKal(days,off,L[0]?L[0].d:{},wib().date):'';
+  if(!L.length){w.innerHTML='<div class="empty">Belum ada data pada bulan ini</div>'+cal;return}
+  w.innerHTML=`<table class="mxt"><thead><tr><th class="mxn">Nama Pegawai</th>${days.map(d=>`<th class="${off(d)?'off':''}" title="${esc(fdh(d))}">${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${L.map(o=>`<tr><td class="mxn"><span class="mxa">${esc(o.nama.trim().charAt(0).toUpperCase())}</span><span class="mxm" title="${esc(o.nama)}">${esc(o.nama)}</span></td>${days.map(d=>`<td class="${off(d)?'off':''}">${mxCell(o.d[d])}</td>`).join('')}</tr>`).join('')}</tbody></table>`+cal}
+const mxKal=(days,off,data,today)=>`<div class="mxcal">${['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(h=>`<b>${h}</b>`).join('')}${'<span></span>'.repeat(dow(days[0]))}${days.map(d=>`<div class="${off(d)?'off':''}${d===today?' now':''}"><em>${+d.slice(8)}</em>${mxCell(data[d])}</div>`).join('')}</div>`;
 async function rkLoad(){const f=S.rk;f.from=$('#rkF').value;f.to=$('#rkT').value;if(S.user.role==='Admin'){f.ptk=$('#rkP').value;f.status=$('#rkS').value;f.pid=$('#rkG').value}
   if(!f.from||!f.to||f.from>f.to)return toast('Rentang tanggal tidak valid','err');if(daysBetween(f.from,f.to)>92)return toast('Maksimal rentang 92 hari','err');
   try{const d=await api('rekap',{from:f.from,to:f.to,ptk:f.ptk,status:f.status,pid:f.pid});S.rows=d.rows.sort((a,b)=>a.nama.localeCompare(b.nama)||a.tgl.localeCompare(b.tgl));rkDraw()}catch(e){toast(e.message,'err')}}
