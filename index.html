@@ -166,9 +166,9 @@ body{overflow:hidden!important}
 #gtk .nfo .nfp{width:70%;max-width:260px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
 #gtk .nfo .nfp i{display:block;height:100%;background:#22c55e;animation:nfp 3s linear forwards}
 @keyframes nfp{from{width:0}to{width:100%}}
-#gtk .nfo.cd{background:transparent;pointer-events:none}
+#gtk .nfo.hitung{background:transparent;pointer-events:none}
 #gtk .nfo .nfk{font-size:46px;line-height:1;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-#gtk .nfo .nfb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+#gtk .nfo .nfb{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;margin-top:2px}
 
 #gtk .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;z-index:3;pointer-events:none}
 #gtk .hud b{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 13px;border-radius:999px;background:rgba(0,12,50,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;line-height:1.3}
@@ -1125,8 +1125,8 @@ function nfBegin(){if(P.nf||P.busy)return;const v=$('#vid');
 /* Tahap 'cd': kamera tetap tampil dan hitung mundur 3 detik agar pegawai sempat menghadap kamera.
    Tahap 'ok': foto diambil dan ditampilkan; presensi HANYA tersimpan setelah pegawai menekan Simpan presensi (atau Ulangi foto). */
 function nfShow(){const c=$('#cam'),o=P.nf;if(!c||!o)return;nfHide();
-  const d=document.createElement('div'),ok=o.stage==='ok';d.id='nfo';d.className='nfo'+(ok?'':' cd');
-  d.innerHTML=ok?'<img alt="Selfie presensi"'+(P.stream?'':' style="transform:none;object-fit:contain"')+' src="'+o.shot+'"/><div class="nfc"><span id="nfT">Periksa foto. Pastikan wajah terlihat jelas</span><div class="nfb"><button class="btn green" id="nfOk" type="button">'+ic('check',16)+' Simpan presensi '+o.type+'</button><button class="btn ghost" id="nfRe" type="button">'+ic('refresh',14)+' Ulangi foto</button></div></div>'
+  const d=document.createElement('div'),ok=o.stage==='ok';d.id='nfo';d.className='nfo'+(ok?'':' hitung');
+  d.innerHTML=ok?'<img alt="Selfie presensi"'+(P.stream?'':' style="transform:none;object-fit:contain"')+' src="'+o.shot+'"/><div class="nfc"><span id="nfT">Periksa foto. Pastikan wajah terlihat jelas</span><div class="nfb"><button class="btn ghost" id="nfRe" type="button">'+ic('refresh',14)+' Ulangi foto</button><button class="btn green" id="nfOk" type="button">'+ic('check',16)+' Simpan presensi '+o.type+'</button></div></div>'
     :'<div class="nfc"><b class="nfk" id="nfN">3</b><span id="nfT"></span><div class="nfp"><i></i></div></div>';
   c.appendChild(d);
   if(ok){hud({ok:true,msg:'Selfie diambil'});$('#nfRe').onclick=()=>{nfCancel();P.nfT0=Date.now()-1000};$('#nfOk').onclick=nfSave}
