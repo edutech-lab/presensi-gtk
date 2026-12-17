@@ -164,3 +164,4 @@ Kamera dan GPS hanya berfungsi lewat HTTPS (domain Cloudflare sudah HTTPS).
 - Kartu sambutan di Beranda berwarna biru.
 - Pengaturan admin: logo diunggah dari gambar (dijadikan 1:1 tanpa dipotong, transparansi PNG dipertahankan), disimpan di bucket `gtk-foto`.
 - Tema gelap dengan tombol matahari/bulan; pilihan tersimpan per perangkat.
+- Ikon aplikasi baru (bingkai pindai dengan siluet orang).
