@@ -692,7 +692,6 @@ html,body{overscroll-behavior:none}
 #gtk.dark .mbox .mh{border-radius:10px 10px 0 0}#gtk.dark .mbox b{color:var(--tx)}
 #gtk.dark .fup{background:#060912;border-color:#263249;color:var(--tx)}
 #gtk.dark .cf i{background:#2d0f16;color:#ff8b98}
-#gtk .mxf{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#gtk .mxf .in{flex:1 1 100px;min-width:0;width:auto;margin:0}#gtk .mxf .mxq{flex:2 1 100%}@media(min-width:700px){#gtk .mxf .mxq{flex-basis:200px}}#gtk .mxf .btn{flex:none;min-width:56px;justify-content:center}
 #gtk .mxl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:12px;color:var(--mu)}#gtk .mxl span{display:inline-flex;align-items:center;gap:5px}#gtk .mxk{width:18px;height:18px;border-radius:5px;background:#fdecc8;border:1px solid #f5c451}
 #gtk .mxw{overflow:auto;max-height:65vh;border:1px solid var(--ln);border-radius:12px}
 #gtk .mxt{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}#gtk .mxt th,#gtk .mxt td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:8px 4px;text-align:center;min-width:36px;background:var(--card,#fff)!important;color:var(--tx)}
@@ -1378,23 +1377,41 @@ PAGES.rekap=async()=>{const a=S.user.role==='Admin';if(a&&!S.peg)S.peg=await api
 A.rkTab=t=>{S.rk.tab=t.dataset.t;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===S.rk.tab));mxMode();if(S.rk.tab!=='mx')rkDraw()};
 /* ---------- KALENDER KEHADIRAN (matriks pegawai x tanggal, satu bulan) ---------- */
 const MXB=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-function mxMode(){const on=S.rk.tab==='mx',box=$('#mxBox');if(!box)return;box.classList.toggle('hid',!on);
+function mxMode(){const on=S.rk.tab==='mx',box=$('#mxBox');if(!box)return;box.classList.toggle('hid',!on);const old=$('#mxF');if(old)old.remove();
   ['.rkp .tb.mb','#rkSum','#rkW','#rkPn'].forEach(q=>{const e=$(q);if(e)e.classList.toggle('hid',on)});if(!on)return;
-  const a=S.user.role==='Admin',t=wib().date,y=+t.slice(0,4);S.mx=S.mx||{m:+t.slice(5,7),y:y,q:'',rows:[]};const x=S.mx;
-  box.innerHTML=`<div class="mxf">${a?`<input class="in mxq" id="mxQ" type="search" placeholder="Nama pegawai" aria-label="Cari nama pegawai" value="${esc(x.q)}"/>`:''}<select class="in" id="mxM" aria-label="Pilih bulan">${opts(MXB.map((n,i)=>[i+1,n]),x.m)}</select><select class="in" id="mxY" aria-label="Pilih tahun">${opts([y-2,y-1,y],x.y)}</select><button class="btn" id="mxGo" type="button" title="Tampilkan" aria-label="Tampilkan">${ic('search',18)}</button></div>
-  <div class="mxl"><span><i class="mxi h">✓</i>Hadir</span><span><i class="mxi t">✓</i>Terlambat</span><span><i class="mxi z">I</i>Izin / Cuti</span><span><i class="mxi s">S</i>Sakit</span><span><i class="mxi d">D</i>Dinas Luar</span><span><i class="mxi a">✕</i>Alpa</span><span><i class="mxi b">…</i>Belum</span><span><i class="mxk"></i>Libur</span></div><div class="mxw" id="mxW"></div>`;
-  $('#mxM').value=x.m;$('#mxY').value=x.y;$('#mxGo').onclick=mxLoad;if(a)$('#mxQ').oninput=()=>{x.q=$('#mxQ').value;mxDraw()};mxLoad()}
+  const a=S.user.role==='Admin',t=wib().date,y=+t.slice(0,4);S.mx=S.mx||{m:+t.slice(5,7),y:y,pid:'',rows:[]};const x=S.mx;
+  $('.rkp .tabs').insertAdjacentHTML('beforebegin',`<div class="tb mb" id="mxF">${a?fld('Pegawai',`<select class="in" id="mxP">${opts(S.peg.map(p=>[p.id,p.nama]),x.pid,'Semua pegawai')}</select>`,'fw'):''}${fld('Bulan',`<select class="in" id="mxM">${opts(MXB.map((n,i)=>[i+1,n]),x.m)}</select>`)}${fld('Tahun',`<select class="in" id="mxY">${opts([y-2,y-1,y],x.y)}</select>`)}<div style="align-self:flex-end;margin-bottom:12px" class="tb rkb"><button class="btn" id="mxGo" type="button">${ic('search',16)} Tampilkan</button><button class="btn ghost" id="mxX" type="button">${ic('dl',16)} Export Excel</button><button class="btn ghost" id="mxPr" type="button">${ic('print',16)} Print A4</button></div></div>`);
+  box.innerHTML=`<div class="mxl"><span><i class="mxi h">✓</i>Hadir</span><span><i class="mxi t">✓</i>Terlambat</span><span><i class="mxi z">I</i>Izin / Cuti</span><span><i class="mxi s">S</i>Sakit</span><span><i class="mxi d">D</i>Dinas Luar</span><span><i class="mxi a">✕</i>Alpa</span><span><i class="mxi b">…</i>Belum</span><span><i class="mxk"></i>Libur</span></div><div class="mxw" id="mxW"></div>`;
+  $('#mxM').value=x.m;$('#mxY').value=x.y;$('#mxGo').onclick=$('#mxM').onchange=$('#mxY').onchange=mxLoad;if(a)$('#mxP').onchange=()=>{x.pid=$('#mxP').value;mxDraw()};$('#mxX').onclick=mxExport;$('#mxPr').onclick=mxPrint;mxLoad()}
 async function mxLoad(){const x=S.mx;x.m=+$('#mxM').value;x.y=+$('#mxY').value;const k=x.y+'-'+pad(x.m),n=new Date(x.y,x.m,0).getDate();x.k=k;x.n=n;
   $('#mxW').innerHTML='<div class="empty">Memuat...</div>';
   try{const d=k+'-01'>wib().date?{rows:[]}:await api('rekap',{from:k+'-01',to:k+'-'+pad(n)});if(x.k!==k)return;x.rows=d.rows;mxDraw()}catch(e){toast(e.message,'err');const w=$('#mxW');if(w)w.innerHTML='<div class="empty">Data gagal dimuat</div>'}}
+const mxKode=r=>!r?'':r.st==='Hadir'?(r.stMasuk==='Terlambat'?'T':'H'):isIz(r.st)?'I':r.st==='Sakit'?'S':r.st==='Dinas Luar'?'D':r.st==='Alpa'?'A':'B';
+const MXKET='H = Hadir, T = Terlambat, I = Izin/Cuti, S = Sakit, D = Dinas Luar, A = Alpa, B = Belum presensi, kolom kuning = libur';
+/* Jumlah: Hadir sudah termasuk yang terlambat */
+const mxSum=(o,days)=>{const c=days.map(d=>mxKode(o.d[d])),n=k=>c.filter(v=>v===k).length;return[n('H')+n('T'),n('T'),n('I'),n('S'),n('D'),n('A')]};
+async function mxExport(){const x=S.mx,{days,L}=mxData();if(!L.length)return toast('Tidak ada data untuk diexport','err');
+  try{await needLib('xlsx')}catch(e){return toast('Library Excel gagal dimuat. Periksa koneksi internet Anda.','err')}
+  const aoa=[['No','NIP','Nama',...days.map(d=>String(+d.slice(8))),'Hadir','Terlambat','Izin','Sakit','DL','Alpa']].concat(L.map((o,i)=>[i+1,o.nip,o.nama,...days.map(d=>mxKode(o.d[d])),...mxSum(o,days)]),[[],['','',MXKET]]);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetStr(aoa,[5,22,28,...days.map(()=>4),7,10,6,6,5,6]),'Kalender Kehadiran');dlXlsx(wb,'Kalender_Kehadiran_'+x.k+'.xlsx')}
+function mxPrint(){const x=S.mx,s=S.st,{days,off,L}=mxData();if(!L.length)return toast('Tidak ada data untuk dicetak','err');
+  const C={H:'#15803d',T:'#ea580c',I:'#a16207',S:'#0e7490',D:'#6d28d9',A:'#b91c1c',B:'#475569'},y=d=>off(d)?' class="off"':'';
+  let pa=$('#print-area');if(pa)pa.remove();pa=document.createElement('div');pa.id='print-area';
+  pa.innerHTML=`<style>@page{size:A4 landscape;margin:12mm}#print-area,#print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#print-area table.mxp{table-layout:fixed;width:100%;border-collapse:collapse;font-size:8px}#print-area table.mxp th,#print-area table.mxp td{border:1px solid #555;padding:2px 1px;text-align:center}#print-area table.mxp .nm{text-align:left;padding-left:3px;overflow-wrap:anywhere}#print-area table.mxp .off{background:#fde68a}</style>${kopHtml(s)}
+  <h3>Kalender Kehadiran Guru dan Tenaga Kependidikan</h3><div class="pp">Bulan ${MXB[+x.k.slice(5)-1]} ${x.k.slice(0,4)} &nbsp;|&nbsp; Tahun Ajaran ${esc(s.TahunAjaran)} - ${esc(s.Semester)}</div>
+  <table class="mxp"><colgroup><col style="width:7mm"/><col style="width:44mm"/>${days.map(()=>'<col/>').join('')}${'<col style="width:7mm"/>'.repeat(6)}</colgroup><thead><tr><th>No</th><th>Nama</th>${days.map(d=>`<th${y(d)}>${+d.slice(8)}</th>`).join('')}${['H','T','I','S','D','A'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map((o,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(o.nama)}</td>${days.map(d=>{const k=mxKode(o.d[d]);return`<td${y(d)}><b style="color:${C[k]||'#000'}">${k}</b></td>`}).join('')}${mxSum(o,days).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div style="font-size:8px;margin-top:4px">Keterangan: ${MXKET}. Jumlah Hadir sudah termasuk Terlambat.</div>
+  <div class="ttd">${esc(s.Kota||'')}, ${esc(fd(wib().date))}<br/>Kepala Sekolah<br/><br/><br/><br/><b><u>${esc(s.KepalaSekolah||'')}</u></b><br/>NIP. ${esc(s.NIPKepsek||'-')}</div>`;
+  document.body.appendChild(pa);const clean=()=>{pa.remove();window.removeEventListener('afterprint',clean)};window.addEventListener('afterprint',clean);imgsReady(pa).then(()=>setTimeout(()=>window.print(),150))}
 function mxCell(r){if(!r)return'';const st=r.st;
   const[c,g,l]=st==='Hadir'?(r.stMasuk==='Terlambat'?['t','✓','Terlambat']:['h','✓','Hadir']):isIz(st)?['z','I',st]:st==='Sakit'?['s','S',st]:st==='Dinas Luar'?['d','D',st]:st==='Alpa'?['a','✕',st]:['b','…','Belum presensi'];
   const tip=l+(r.masuk?' · masuk '+r.masuk:'')+(r.pulang?' · pulang '+r.pulang:'');return `<i class="mxi ${c}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}">${g}</i>`}
-function mxDraw(){const x=S.mx,w=$('#mxW');if(!w)return;const today=wib().date,days=Array.from({length:x.n},(_,i)=>x.k+'-'+pad(i+1));
+function mxData(){const x=S.mx,today=wib().date,days=Array.from({length:x.n},(_,i)=>x.k+'-'+pad(i+1));
   const work=new Set(x.rows.map(r=>r.tgl)),off=d=>dow(d)===0||(d<=today&&!work.has(d)),p={};
-  x.rows.forEach(r=>{(p[r.pid]=p[r.pid]||{nama:r.nama,d:{}}).d[r.tgl]=r});
-  const q=(x.q||'').trim().toLowerCase(),L=Object.values(p).filter(o=>o.nama.toLowerCase().includes(q)).sort((a,b)=>a.nama.localeCompare(b.nama));
-  if(!L.length){w.innerHTML='<div class="empty">'+(q?'Nama tidak ditemukan':'Belum ada data pada bulan ini')+'</div>';return}
+  x.rows.forEach(r=>{if(x.pid&&r.pid!==x.pid)return;(p[r.pid]=p[r.pid]||{nama:r.nama,nip:r.nip,d:{}}).d[r.tgl]=r});
+  return{days,off,L:Object.values(p).sort((a,b)=>a.nama.localeCompare(b.nama))}}
+function mxDraw(){const x=S.mx,w=$('#mxW');if(!w)return;const{days,off,L}=mxData();
+  if(!L.length){w.innerHTML='<div class="empty">'+'Belum ada data pada bulan ini'+'</div>';return}
   w.innerHTML=`<table class="mxt"><thead><tr><th class="mxn">Nama Pegawai</th>${days.map(d=>`<th class="${off(d)?'off':''}" title="${esc(fdh(d))}">${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${L.map(o=>`<tr><td class="mxn"><span class="mxa">${esc(o.nama.trim().charAt(0).toUpperCase())}</span><span class="mxm" title="${esc(o.nama)}">${esc(o.nama)}</span></td>${days.map(d=>`<td class="${off(d)?'off':''}">${mxCell(o.d[d])}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 async function rkLoad(){const f=S.rk;f.from=$('#rkF').value;f.to=$('#rkT').value;if(S.user.role==='Admin'){f.ptk=$('#rkP').value;f.status=$('#rkS').value;f.pid=$('#rkG').value}
   if(!f.from||!f.to||f.from>f.to)return toast('Rentang tanggal tidak valid','err');if(daysBetween(f.from,f.to)>92)return toast('Maksimal rentang 92 hari','err');
