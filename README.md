@@ -154,3 +154,13 @@ Kamera dan GPS hanya berfungsi lewat HTTPS (domain Cloudflare sudah HTTPS).
 - Jenis izin bertambah: **Cuti Tahunan, Cuti Melahirkan, Cuti Ibadah Haji** (dihitung sebagai Izin di rekap dan dashboard, bukan Alpa).
 - **Wajib** jalankan ulang seluruh `supabase/Supabase_Setup.sql` di Supabase SQL Editor (aman diulang, data tidak hilang) agar database menerima jenis baru.
 - Jumlah data per halaman tabel: default **100** (pilihan 50/100/150/200/Semua).
+
+## v34: layar presensi baru
+
+- Halaman Presensi: kamera penuh, jam di atas, bingkai sudut, titik wajah, dan panel lokasi.
+- Cara presensi sama seperti v33: tersimpan otomatis saat wajah terbaca.
+- Warna dan huruf aplikasi tetap seperti v33.
+- Database tidak berubah; tidak ada SQL yang perlu dijalankan. Cukup unggah `index.html` dan `sw.js`.
+- Kartu sambutan di Beranda berwarna biru.
+- Pengaturan admin: logo diunggah dari gambar (dijadikan 1:1 tanpa dipotong, transparansi PNG dipertahankan), disimpan di bucket `gtk-foto`.
+- Tema gelap dengan tombol matahari/bulan; pilihan tersimpan per perangkat.
