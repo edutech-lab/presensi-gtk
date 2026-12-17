@@ -686,6 +686,16 @@ html,body{overscroll-behavior:none}
 #gtk.dark .mbox .mh{border-radius:10px 10px 0 0}#gtk.dark .mbox b{color:var(--tx)}
 #gtk.dark .fup{background:#060912;border-color:#263249;color:var(--tx)}
 #gtk.dark .cf i{background:#2d0f16;color:#ff8b98}
+#gtk .mxf{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#gtk .mxf .in{flex:1 1 100px;min-width:0;width:auto;margin:0}#gtk .mxf .mxq{flex:2 1 100%}@media(min-width:700px){#gtk .mxf .mxq{flex-basis:200px}}#gtk .mxf .btn{flex:none;min-width:56px;justify-content:center}
+#gtk .mxl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:12px;color:var(--mu)}#gtk .mxl span{display:inline-flex;align-items:center;gap:5px}#gtk .mxk{width:18px;height:18px;border-radius:5px;background:#fdecc8;border:1px solid #f5c451}
+#gtk .mxw{overflow:auto;max-height:65vh;border:1px solid var(--ln);border-radius:12px}
+#gtk .mxt{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}#gtk .mxt th,#gtk .mxt td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:8px 4px;text-align:center;min-width:36px;background:var(--card,#fff)!important;color:var(--tx)}
+#gtk .mxt th{position:sticky;top:0;z-index:2;background:#eef5ff!important;color:var(--pt);font-weight:700;padding:12px 4px}#gtk .mxt .mxn{position:sticky;left:0;z-index:1;text-align:left;padding:6px 10px;min-width:150px;white-space:nowrap}#gtk .mxt th.mxn{z-index:3}
+#gtk .mxt th.off{background:#fdecc8!important;color:#92400e}#gtk .mxt td.off{background:#fffaf0!important}
+#gtk .mxa{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;margin-right:8px;vertical-align:middle}#gtk .mxm{display:inline-block;max-width:170px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+#gtk .mxi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 11px/1 system-ui,sans-serif;color:#fff;vertical-align:middle}#gtk .mxi.h{background:#16a34a}#gtk .mxi.t{background:#ea580c}#gtk .mxi.z{background:#f59e0b}#gtk .mxi.s{background:#06b6d4}#gtk .mxi.d{background:#8b5cf6}#gtk .mxi.a{background:#ef4444}#gtk .mxi.b{background:#94a3b8}
+#gtk.dark .mxt th{background:#101a2e!important}#gtk.dark .mxt th.off{background:#2c1f05!important;color:#ffc94d}#gtk.dark .mxt td.off{background:#17130a!important}#gtk.dark .mxk{background:#2c1f05;border-color:#5c420c}#gtk.dark .mxa{color:var(--on)}
+@media(max-width:600px){#gtk .rkp .tabs{display:flex;flex-wrap:nowrap}#gtk .rkp .tab{flex:1;text-align:center;justify-content:center;padding-left:6px;padding-right:6px}#gtk .mxt .mxn{min-width:116px}#gtk .mxa{display:none}#gtk .mxm{max-width:104px}}
 </style>
 </head>
 <body>
@@ -1357,9 +1367,29 @@ PAGES.rekap=async()=>{const a=S.user.role==='Admin';if(a&&!S.peg)S.peg=await api
   ${fld('Dari',`<input class="in" type="date" id="rkF" value="${f.from}"/>`)}${fld('Sampai',`<input class="in" type="date" id="rkT" value="${f.to}"/>`)}
   ${a?fld('Jenis PTK',`<select class="in" id="rkP">${opts(PTK,f.ptk,'Semua')}</select>`)+fld('Status',`<select class="in" id="rkS">${opts(STATUS,f.status,'Semua')}</select>`)+fld('Pegawai',`<select class="in" id="rkG">${opts(S.peg.map(p=>[p.id,p.nama]),f.pid,'Semua pegawai')}</select>`,'fw'):''}
   <div style="align-self:flex-end;margin-bottom:12px" class="tb rkb"><button class="btn" id="rkGo">${ic('search',16)} Tampilkan</button><button class="btn ghost" id="rkX">${ic('dl',16)} Export Excel</button><button class="btn ghost" id="rkPr">${ic('print',16)} Print A4</button></div></div>
-  <div class="tabs"><span class="tab ${f.tab==='detail'?'on':''}" data-a="rkTab" data-t="detail">Detail Harian</span><span class="tab ${f.tab==='sum'?'on':''}" data-a="rkTab" data-t="sum"><span class="td-d">Ringkasan per Pegawai</span><span class="td-m">Per Pegawai</span></span></div><div id="rkSum" class="sum"></div><div class="tw nscr" id="rkW"></div><div id="rkPn"></div></div>`);
-  $('#rkGo').onclick=()=>{pnReset('rkd','rks');rkLoad()};needLib('xlsx').catch(()=>{});$('#rkX').onclick=rkExport;$('#rkPr').onclick=rkPrint;await rkLoad()};
-A.rkTab=t=>{S.rk.tab=t.dataset.t;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===S.rk.tab));rkDraw()};
+  <div class="tabs"><span class="tab ${f.tab==='detail'?'on':''}" data-a="rkTab" data-t="detail">Detail Harian</span><span class="tab ${f.tab==='sum'?'on':''}" data-a="rkTab" data-t="sum"><span class="td-d">Ringkasan per Pegawai</span><span class="td-m">Per Pegawai</span></span><span class="tab ${f.tab==='mx'?'on':''}" data-a="rkTab" data-t="mx"><span class="td-d">Kalender Kehadiran</span><span class="td-m">Kalender</span></span></div><div id="mxBox" class="hid"></div><div id="rkSum" class="sum"></div><div class="tw nscr" id="rkW"></div><div id="rkPn"></div></div>`);
+  $('#rkGo').onclick=()=>{pnReset('rkd','rks');rkLoad()};needLib('xlsx').catch(()=>{});$('#rkX').onclick=rkExport;$('#rkPr').onclick=rkPrint;await rkLoad();mxMode()};
+A.rkTab=t=>{S.rk.tab=t.dataset.t;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===S.rk.tab));mxMode();if(S.rk.tab!=='mx')rkDraw()};
+/* ---------- KALENDER KEHADIRAN (matriks pegawai x tanggal, satu bulan) ---------- */
+const MXB=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function mxMode(){const on=S.rk.tab==='mx',box=$('#mxBox');if(!box)return;box.classList.toggle('hid',!on);
+  ['.rkp .tb.mb','#rkSum','#rkW','#rkPn'].forEach(q=>{const e=$(q);if(e)e.classList.toggle('hid',on)});if(!on)return;
+  const a=S.user.role==='Admin',t=wib().date,y=+t.slice(0,4);S.mx=S.mx||{m:+t.slice(5,7),y:y,q:'',rows:[]};const x=S.mx;
+  box.innerHTML=`<div class="mxf">${a?`<input class="in mxq" id="mxQ" type="search" placeholder="Nama pegawai" aria-label="Cari nama pegawai" value="${esc(x.q)}"/>`:''}<select class="in" id="mxM" aria-label="Pilih bulan">${opts(MXB.map((n,i)=>[i+1,n]),x.m)}</select><select class="in" id="mxY" aria-label="Pilih tahun">${opts([y-2,y-1,y],x.y)}</select><button class="btn" id="mxGo" type="button" title="Tampilkan" aria-label="Tampilkan">${ic('search',18)}</button></div>
+  <div class="mxl"><span><i class="mxi h">✓</i>Hadir</span><span><i class="mxi t">✓</i>Terlambat</span><span><i class="mxi z">I</i>Izin / Cuti</span><span><i class="mxi s">S</i>Sakit</span><span><i class="mxi d">D</i>Dinas Luar</span><span><i class="mxi a">✕</i>Alpa</span><span><i class="mxi b">…</i>Belum</span><span><i class="mxk"></i>Libur</span></div><div class="mxw" id="mxW"></div>`;
+  $('#mxM').value=x.m;$('#mxY').value=x.y;$('#mxGo').onclick=mxLoad;if(a)$('#mxQ').oninput=()=>{x.q=$('#mxQ').value;mxDraw()};mxLoad()}
+async function mxLoad(){const x=S.mx;x.m=+$('#mxM').value;x.y=+$('#mxY').value;const k=x.y+'-'+pad(x.m),n=new Date(x.y,x.m,0).getDate();x.k=k;x.n=n;
+  $('#mxW').innerHTML='<div class="empty">Memuat...</div>';
+  try{const d=k+'-01'>wib().date?{rows:[]}:await api('rekap',{from:k+'-01',to:k+'-'+pad(n)});if(x.k!==k)return;x.rows=d.rows;mxDraw()}catch(e){toast(e.message,'err');const w=$('#mxW');if(w)w.innerHTML='<div class="empty">Data gagal dimuat</div>'}}
+function mxCell(r){if(!r)return'';const st=r.st;
+  const[c,g,l]=st==='Hadir'?(r.stMasuk==='Terlambat'?['t','✓','Terlambat']:['h','✓','Hadir']):isIz(st)?['z','I',st]:st==='Sakit'?['s','S',st]:st==='Dinas Luar'?['d','D',st]:st==='Alpa'?['a','✕',st]:['b','…','Belum presensi'];
+  const tip=l+(r.masuk?' · masuk '+r.masuk:'')+(r.pulang?' · pulang '+r.pulang:'');return `<i class="mxi ${c}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}">${g}</i>`}
+function mxDraw(){const x=S.mx,w=$('#mxW');if(!w)return;const today=wib().date,days=Array.from({length:x.n},(_,i)=>x.k+'-'+pad(i+1));
+  const work=new Set(x.rows.map(r=>r.tgl)),off=d=>dow(d)===0||(d<=today&&!work.has(d)),p={};
+  x.rows.forEach(r=>{(p[r.pid]=p[r.pid]||{nama:r.nama,d:{}}).d[r.tgl]=r});
+  const q=(x.q||'').trim().toLowerCase(),L=Object.values(p).filter(o=>o.nama.toLowerCase().includes(q)).sort((a,b)=>a.nama.localeCompare(b.nama));
+  if(!L.length){w.innerHTML='<div class="empty">'+(q?'Nama tidak ditemukan':'Belum ada data pada bulan ini')+'</div>';return}
+  w.innerHTML=`<table class="mxt"><thead><tr><th class="mxn">Nama Pegawai</th>${days.map(d=>`<th class="${off(d)?'off':''}" title="${esc(fdh(d))}">${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${L.map(o=>`<tr><td class="mxn"><span class="mxa">${esc(o.nama.trim().charAt(0).toUpperCase())}</span><span class="mxm" title="${esc(o.nama)}">${esc(o.nama)}</span></td>${days.map(d=>`<td class="${off(d)?'off':''}">${mxCell(o.d[d])}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 async function rkLoad(){const f=S.rk;f.from=$('#rkF').value;f.to=$('#rkT').value;if(S.user.role==='Admin'){f.ptk=$('#rkP').value;f.status=$('#rkS').value;f.pid=$('#rkG').value}
   if(!f.from||!f.to||f.from>f.to)return toast('Rentang tanggal tidak valid','err');if(daysBetween(f.from,f.to)>92)return toast('Maksimal rentang 92 hari','err');
   try{const d=await api('rekap',{from:f.from,to:f.to,ptk:f.ptk,status:f.status,pid:f.pid});S.rows=d.rows.sort((a,b)=>a.nama.localeCompare(b.nama)||a.tgl.localeCompare(b.tgl));rkDraw()}catch(e){toast(e.message,'err')}}
